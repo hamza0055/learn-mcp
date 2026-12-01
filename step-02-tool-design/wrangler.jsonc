@@ -1,0 +1,22 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // The Worker's name: it becomes part of the public URL
+  // https://learn-mcp-step-02.<your-subdomain>.workers.dev
+  "name": "learn-mcp-step-02",
+  // The file Wrangler bundles and runs.
+  "main": "src/index.ts",
+  // Which version of the Workers runtime behaviour to use.
+  // Dates from 2026-08-04 turn on Node.js compatibility by default,
+  // so no nodejs_compat flag is needed.
+  "compatibility_date": "2026-11-30",
+  // Workers KV: a key-value store that EVERY copy of this Worker can read.
+  // In the code it appears as env.NOTES. The "id" came from
+  // `npx wrangler kv namespace create learn-mcp-step-02-notes`
+  // (an id is not a secret, so it is fine to commit).
+  "kv_namespaces": [
+    {
+      "binding": "NOTES",
+      "id": "c82023ecee30472ebb892ee0b5605ec6"
+    }
+  ]
+}
