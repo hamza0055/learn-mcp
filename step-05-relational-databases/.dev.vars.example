@@ -1,0 +1,8 @@
+# Copy this file to .dev.vars for local development (wrangler dev).
+# .dev.vars is git-ignored, never commit real values.
+# Make a random secret with:  node -e "console.log(crypto.randomBytes(32).toString('base64'))"
+BETTER_AUTH_SECRET=replace-with-a-long-random-string
+BETTER_AUTH_URL=http://localhost:8788
+# Neon Postgres connection string for the "dev" branch (Neon console -> Connect).
+# The live Worker uses the "step-05" branch, set with: npx wrangler secret put DATABASE_URL
+DATABASE_URL=postgresql://USER:PASSWORD@HOST/neondb?sslmode=require
