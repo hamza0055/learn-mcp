@@ -6,13 +6,15 @@ Guidance for AI coding agents (Claude Code, Codex, Cursor and others) working in
 
 **Build and Sell MCP Apps: The CCDV-F Bootcamp Part I** (repo `learn-mcp`) is a hands-on bootcamp that teaches developers to build **remote MCP servers** in small, incremental steps. It is a companion to [The AI Agent Factory, Second Edition](https://agentfactory.panaversity.org/) by Panaversity.
 
-- **Name:** call this program a **bootcamp** ("The CCDV-F Bootcamp Part I"; its sequel on self-improving AI Workers, under development, is "Build and Sell Self Improving AI Workers: The CCDV-F Bootcamp Part II"), not a course, workbook or lab. "Lab" is reserved for the book's in-chapter exercises (for example Lab 20b). Use "repo" only for the Git repository itself (forking, the repo root, files).
+- **Name:** call this program a **bootcamp** ("The CCDV-F Bootcamp Part I"; its sequel on self-improving AI Workers is "Build and Sell Self Improving AI Workers: The CCDV-F Bootcamp Part II"), not a course, workbook or lab. "Lab" is reserved for the book's in-chapter exercises (for example Lab 20b). Use "repo" only for the Git repository itself (forking, the repo root, files).
 - **Teaching principle: learn by building.** This bootcamp teaches a hands-on way of learning. The book gives the concepts, and the bootcamp is where learners practise them. Every step must end with something the learner builds, deploys and tests themselves in Claude (and ChatGPT). Don't add steps or sections that are only reading or explanation; link the book for theory and keep the step focused on building.
+- **Aim: self-directed learners.** Beyond the skills and the exam, the aim is learners who take responsibility for their own learning: curious, reflective and persevering, driven by passion and purpose (the Self-Directed Learner outcome in Singapore MOE's [Desired Outcomes of Education](https://www.moe.gov.sg/education-in-sg/desired-outcomes); the book's version is [Take charge of your own learning](https://agentfactory.panaversity.org/how-to-use-this-book/#take-charge-of-your-own-learning)). Keep `docs/take-charge-of-your-own-learning.md` (the learner-facing guide, the same in all four programs apart from each one's examples) and the README's short "Take charge of your own learning" section that links it, and keep the **Reflection** item (what I learned, what was hard and how I got past it, what I will learn next on my own) as the last item before the tag in every step's submission checklist, including new steps. Write steps that leave the learner to decide, check and explain, rather than hand them a finished answer to copy.
+- **Desired outcomes.** The book and all four programs share four desired outcomes, modelled on Singapore MOE's Desired Outcomes of Education: a self-directed learner, a confident AI-native professional, a builder who contributes, and a responsible steward of AI. They are in `docs/desired-outcomes.md` (with how this program builds each one and a stage table of all five stages) and, word for word, in the book's [The outcomes this book aims for](https://agentfactory.panaversity.org/how-to-use-this-book/#the-outcomes-this-book-aims-for); change them everywhere together. Every new step should serve at least one outcome, and its evidence should show it.
 - **North star:** *Generative UI + MCP*. Apps are built around user intent rather than navigation. The model decides which interface to show at runtime, and the MCP server supplies the tools, data, skills and governance behind it.
 - **Why it exists:** this bootcamp is hands-on preparation for the CCDV-F exam (Claude Certified Developer: Foundations) and its Panaversity mirror, PCDV-F, and for monetizing these skills in the international market. It is part of [The FDE 2027 Master Plan](https://agentfactory.panaversity.org/fde-2027-master-plan) in the book. The book teaches two products, MCP Apps and self-improving AI Workers, and **this bootcamp covers MCP Apps only**, so keep AI Worker topics out; they belong in Part II. Learners should come away able to build MCP servers and apps for paying international clients, as FDEs or for their own startups, and ready for CCDV-F. Favour realistic, client-ready examples over toy ones.
 - **Companion book:** this bootcamp is the hands-on companion to [The AI Agent Factory](https://agentfactory.panaversity.org/). Each step's `## Learn first` section links the book lessons (URL pattern `https://agentfactory.panaversity.org/building-ai-workers/<chapter>/<lesson>/`). The book is updated continuously, so check that links still resolve when you edit a step, and keep the step and the book consistent.
 - **Book edition:** link only to the current (second) edition at `agentfactory.panaversity.org`. **Never use or link `agentfactory1.panaversity.org`**, which is the deprecated first edition, and never link a page that redirects there (old `/docs/...` paths do). Check that every book link loads directly before adding it.
-- **Book chapters:** the bootcamp draws only on **chapters 12 to 20** of the book. `Learn first` links must come from those chapters. Where they don't cover a technology (for example Durable Objects, Queues, Workflows or the Events extension), say so in a note and link the official docs instead. Links in the root README that aren't lessons (the PCAO-F appendix, the FDE plan, the certification roadmaps) may stay.
+- **Book chapters:** the bootcamp draws only on **chapters 12 to 20** of the book. `Learn first` links must come from those chapters. Where they don't cover a technology (for example Durable Objects, Queues, Workflows or the Events extension), say so in a note and link the official docs instead. Links in the root README that aren't lessons (the PCAO-F appendix, the FDE plan, the certification roadmaps) may stay. The exam-preparation steps 22 to 24 may also link the book's exam pages (the [PCDV-F Connector sample exam](https://agentfactory.panaversity.org/appendices/exams/developer-foundations/connector-sample-exam/)), the FDE plan and Anthropic's CCDV-F exam guide in `Learn first`.
 - **Audience:** learners who have already passed PCAO-F (Panaversity Certified Associate: Foundations) and now prepare for CCDV-F (and its Panaversity mirror, PCDV-F), and who follow the steps in a Claude project (see **How learners work** below). Write instructions for that workflow, and mention the **Code** tab of Claude Desktop, and the `claude` CLI, only as fallbacks. Every change should make the bootcamp easier to follow, not just make the code work.
 - **Status:** every step is ready to build, which means its learning instructions are complete. It does not mean a reference implementation has been independently built and tested, so never claim that (the roadmap's **Instructions** column says "Ready to build" for this reason). Each step folder has a README (what to build, the book lessons, the prompts and the submission checklist) and **no starter or solution code**: learners write the code themselves, with Claude, in their own fork, and submit it. Don't add solution code to this repo, and don't describe the code as "coming soon".
 - **How learners work (workflow standard):** the Panaversity AI Method (book: How the Panaversity team works), local first, with a human in the loop. Learners clone their fork locally with GitHub Desktop, create a Claude project, add the local folder and their GitHub fork to it, and work in the project's threads by default. Claude edits files and runs commands locally, and is told never to commit or push. The learner reviews, commits, tags and pushes in GitHub Desktop, and opens any pull request in GitHub Desktop or on github.com, only inside their own fork. For long-running work while their computer is off, they start a cloud session on their GitHub fork and review its branch themselves. Because a rule in a prompt is not a permission, the README also tells learners to give Claude least access (routine step commands under narrow permissions, anything sensitive or irreversible approved by hand, never a `git push`), use bootcamp-only Cloudflare, Neon and Stripe (test mode) accounts, and keep production credentials off the machine they build on. Before committing a step, learners run its tests and checklist, improve in graded rounds (the Dr. Gilsdorf method, where a failed test always outweighs a grade, and the second AI's review is best done by opening the same folder in Codex, review only, or else from a zip Claude makes for ChatGPT on the web) and commit by hand. The root README's "How we work" section and `docs/panaversity-ai-method.md` are the learner-facing versions; keep all three in sync, and keep the method page matching the book's [How the Panaversity team works](https://agentfactory.panaversity.org/claude-and-chatgpt-2/new-way-of-working/how-the-panaversity-team-works/) page.
@@ -31,13 +33,14 @@ The Skills over MCP, Tasks and Events extensions stay in the roadmap even where 
 
 | Area | Choice |
 | --- | --- |
-| Language | TypeScript (strict mode) |
-| TypeScript tooling | TypeScript 7 for type-checking only (`noEmit`), while Wrangler bundles the code with esbuild. Types come from `wrangler types` (a `typecheck` script runs `wrangler types && tsc`), with `@types/node` installed and the tsconfig using `moduleResolution: "bundler"` and `isolatedModules`. Each step sets `compatibility_date` to the day it is created, and adds no `nodejs_compat` flag, because Node.js compatibility is on by default from 2026-08-04 |
+| Language | TypeScript (strict mode), the default language everywhere: the work is harness engineering, not model engineering (`docs/why-typescript-and-workers.md`). Don't add Python code to a step |
+| TypeScript tooling | TypeScript 7 for type-checking only (`noEmit`), while Wrangler bundles the code with esbuild. Types come from `wrangler types` (a `typecheck` script runs `wrangler types && tsc`), with `@types/node` installed and the tsconfig using `moduleResolution: "bundler"` and `isolatedModules`. Each step sets `compatibility_date` to the day it is created, in UTC (a local date ahead of UTC is rejected), and adds no `nodejs_compat` flag, because Node.js compatibility is on by default from 2026-08-04 |
+| Schemas and validation | Zod 4: one schema for every tool input, output and structured result, giving the TypeScript type, the runtime check and the JSON Schema. No second validation library |
 | Development | Claude in a Claude project (threads) on the learner's local clone; the Code tab of Claude Desktop as a fallback |
 | Git and GitHub | GitHub Desktop for the learner's own Git work (clone, diff, commit, tag, push, sync). Claude may read git status and diffs, but never commits or pushes |
 | Hosting | Cloudflare Workers (deployed with Wrangler) |
 | MCP transport | Streamable HTTP at `/mcp` |
-| MCP server | Cloudflare's stateless `createMcpHandler` (`agents/mcp/server`) with MCP SDK v2, created once at module level. Never the deprecated `McpAgent` class |
+| MCP server | Cloudflare's stateless `createMcpHandler` (`agents/mcp/server`) with MCP SDK v2 (the `@modelcontextprotocol/server` package, at the version your `agents` release lists as a peer dependency; never `@modelcontextprotocol/sdk`, which is v1), created once at module level. Never the deprecated `McpAgent` class |
 | Search by meaning | pgvector on Neon in the same tables and under the same row-level security, `bge-m3` embeddings on Workers AI (`@cf/baai/bge-m3`, 1,024 dimensions) via the `AI` binding, from step 8 on. No separate vector database |
 | Tenancy | Shared tables with row-level security by default, dedicated Neon databases for an enterprise tier, one tenant context per request (step 7) |
 | Auth | Better Auth (OAuth), from step 4 on, with the organization plugin for companies (tenants) and roles. Chosen because it supports single sign-on through its open-source `@better-auth/sso` plugin (OIDC and SAML), which enterprise clients expect |
@@ -48,6 +51,7 @@ The Skills over MCP, Tasks and Events extensions stay in the roadmap even where 
 | Per-user state | Cloudflare Durable Objects, from step 11 on |
 | Background work | Cloudflare Queues, from step 12 on |
 | Durable jobs | Cloudflare Workflows, from step 13 on (also the engine behind MCP Tasks in step 14) |
+| Tests | Vitest with Cloudflare's Vitest plugin (`@cloudflare/vitest-plugin`; the old name `@cloudflare/vitest-pool-workers` no longer gets updates), so tests run in the Workers runtime |
 | Evals | An automated eval script through the Claude API's MCP connector, from step 17 on, plus a manual pass in each client |
 | Payments | Stripe in test mode, step 20 |
 
@@ -65,16 +69,17 @@ Don't introduce another language, host, auth library or database without a maint
 ├── .gitignore                # keeps node_modules, .wrangler and .dev.vars out of forks
 ├── .claude/skills/           # vendored Anthropic mcp-server-dev skills (do not edit)
 ├── assets/                  # README hero images and the Agent Factory Stack diagrams (rendered at 2x from assets/src/*.svg), and step diagrams, all as light and dark PNGs
-├── docs/                     # student guides: fde-hackathon.md (the hackathon announcement), panaversity-ai-method.md (the five-step method mapped to the bootcamp, linked from the README and every step's `## Build it with Claude Code`), agent-factory-stack.md, why-typescript-and-workers.md, workers-vs-cloud-run.md, affordable-agentic-ai.md, costs-and-cleanup.md, ccdv-f-skills-map.md
+├── docs/                     # student guides: fde-hackathon.md (the hackathon announcement), panaversity-ai-method.md (the five-step method mapped to the bootcamp, linked from the README and every step's `## Build it with Claude Code`), desired-outcomes.md (the four shared outcomes and this program's stage), take-charge-of-your-own-learning.md (how to be a self-directed learner, linked from the README, the method page and every step's Reflection item), agent-factory-stack.md, quratulain-zero-cost-ai-workflow.md (the Quratulain Zero-Cost AI Workflow, credited to Quratulain Bilal, the first learner to complete this bootcamp: how to do the work for $0 of new spending, written for this program only: it covers how to reach zero cost here and never mentions the other Panaversity programs), why-typescript-and-workers.md, workers-vs-cloud-run.md, affordable-agentic-ai.md, costs-and-cleanup.md, ccdv-f-skills-map.md
 └── step-NN-<name>/           # one folder per step
-    └── README.md             # what to build, Claude Code prompts, references (no solution code)
+    └── README.md             # what to build, Claude Code prompts, practice questions, references (no solution code)
+                              # step-24-timed-practice/ also holds mock/ and mock-b/ (questions.md, answers.md)
 ```
 
 ### Step folders
 
 - Name them `step-NN-<descriptive-name>`: a two-digit number plus a short kebab-case name (e.g. `step-01-hello-world`). Never rename an existing step folder without asking, because the README links and the book reference these paths.
 - The current steps are:
-  0. `step-00-readiness-check` (titled "Step 00: Are You Ready? Readiness Check"): a short self-check (Git and GitHub, terminal, reading TypeScript, HTTP and JSON, SQL basics, secrets, working with Claude in a Claude project) with a test per skill, so learners can test out. Not graded and not counted in the "21 steps"; it ends with the learner's fork set up and a `NOTES.md` of results, and it points to book lessons (chapters 12 to 20) and official docs rather than teaching the skills itself. Keep it short and don't grow it into a module
+  0. `step-00-readiness-check` (titled "Step 00: Are You Ready? Readiness Check"): a short self-check (Git and GitHub, terminal, reading TypeScript, HTTP and JSON, SQL basics, secrets, working with Claude in a Claude project) with a test per skill, so learners can test out. Not graded and not counted in the 21 build steps (steps 1 to 21; steps 22 to 24 prepare for the exam); it ends with the learner's fork set up and a `NOTES.md` of results, and it points to book lessons (chapters 12 to 20) and official docs rather than teaching the skills itself. Keep it short and don't grow it into a module
   1. `step-01-hello-world`: minimal remote MCP server on Cloudflare
   2. `step-02-tool-design`: designing good tools
   3. `step-03-resources-and-prompts`: resources and prompts, the other two MCP primitives
@@ -96,15 +101,33 @@ Don't introduce another language, host, auth library or database without a maint
   19. `step-19-generative-ui-dashboard`: intent-driven sales dashboard (generative UI)
   20. `step-20-billing-and-distribution`: Stripe plans, usage limits, and directory listing
   21. `step-21-capstone-mcp-app`: capstone, a complete client-ready MCP app built from a required core plus justified extras
-- **Every step builds on the remote MCP server.** Each step adds to the same deployed server and is tested through it in Claude and ChatGPT. No standalone exercises: database design, SQL, background jobs and everything else are learned by building them into the server and exposing them through its tools.
+  22. `step-22-know-the-exam`: exam preparation: the Connector Exam and CCDV-F, the blueprint mapped to the learner's fork, a TypeScript scorer for the practice questions, and a first timed sitting of the book's Connector sample exam
+  23. `step-23-revise-weak-domains`: exam preparation: a revision plan by objective, fault drills planted by Claude on a throwaway `drill/<objective>` branch of the learner's own server and diagnosed without AI, Domain 3 drills in Claude Code, one gap from the guide's "How to Prepare" list built, and a pace drill
+  24. `step-24-timed-practice`: exam preparation: the sample exam's readiness gate (two sittings in a row at 85 percent or better, no domain below 75 percent), two fixed 70-question mocks in `mock/` and `mock-b/`, and a booking decision
+- **Exam-preparation steps (22 to 24).** These come after the capstone and prepare learners for PCDV-F Exam 3 (the Connector Exam) in the CCDV-F 1.1 style. They add no code to the MCP server, create no Worker, branch or database, and are graded pass or fail on the evidence in their `work/` folders, outside the hackathon. They still keep learners building: a scorer with tests, fault drills on the learner's own server, a guide gap built. Keep them out of the step-copy chain, and never let a prompt open the mocks or a sample exam question.
+- **Every step from 1 to 21 builds on the remote MCP server.** Each step adds to the same deployed server and is tested through it in Claude and ChatGPT. No standalone exercises: database design, SQL, background jobs and everything else are learned by building them into the server and exposing them through its tools.
 - **Each step is self-contained and starts from a copy of the previous step's code.** Never import code across step folders. A learner must be able to `cd` into any step and run it on its own.
 - Each step has its own `package.json`, `wrangler` config, `tsconfig.json` and lockfile. There is no root workspace.
 - **The client: Stockroom.** Every step is framed as work for one fictional client, **Stockroom**, a startup that sells AI-native back-office software to small distributors and retailers (its customers are the tenants), with the learner as its FDE. Steps 1 to 20 build Stockroom's sales assistant, and the step 21 capstone builds its next product, Stockroom Inventory. Each step README has a one- or two-sentence `> 🏬 **Stockroom's ask:**` blockquote right after the summary paragraph, giving the business reason for the step. Keep it when editing a step, keep it a light touch (no extra sections), and keep it consistent with the root README's "Your client: Stockroom" section.
 - Keep the running example consistent: a notes server stored in Workers KV (steps 2 to 4, per-user from step 4) that grows into a sales-data server on Neon (step 5 onward) and ends in the generative UI dashboard (step 19). The step 21 capstone is a new product (Stockroom Inventory by default) built from a required core plus at least two extras the student justifies; keep its requirements table (with its Core or extra column) in sync when a step is added or removed. Never keep data in a Worker's memory between requests (book lesson 17.4).
-- Each step deploys as its own Worker named `learn-mcp-step-NN` (e.g. `learn-mcp-step-03`), so earlier steps stay live while they are graded.
-- **One Neon branch per step.** From step 5, each step uses its own Neon branch (`step-NN`), created from the previous step's branch by the copy prompt in steps 6 to 20, so a later migration never breaks an earlier step that is still being graded. The capstone (step 21) starts a new Neon project or branch.
-- Each step's first Claude Code prompt copies the previous step's code into the new folder, skipping the bootcamp's `README.md`, `NOTES.md`, `node_modules/`, `.wrangler/`, `dist/` and `.dev.vars`, and renames the Worker. Keep that prompt when editing a step.
+- Each of steps 1 to 21 deploys as its own Worker named `learn-mcp-step-NN` (e.g. `learn-mcp-step-03`), so earlier steps stay live while they are graded.
+- **One Neon branch per step.** From step 5, each step uses its own Neon branch (`step-NN`), created from the previous step's branch when the step is copied (steps 6 to 20, see **Copying a step**), so a later migration never breaks an earlier step that is still being graded. The capstone (step 21) starts a new Neon project or branch.
+- Each step's first Claude Code prompt copies the previous step's code into the new folder by pointing to **Copying a step** below. Keep that prompt short and keep the rules in that one section, not in each step.
 - Prompts must never ask Claude to write or edit a step's `README.md`. Learner write-ups go in `NOTES.md` in the step folder.
+
+### Copying a step
+
+Steps 2 to 20 start by copying the previous step. When a learner asks for that, do all of this, and list the plan before creating anything:
+
+- Copy only source and config files. Skip the bootcamp's `README.md` (it must not change), `NOTES.md`, `node_modules/`, `.wrangler/`, `dist/` and `.dev.vars`.
+- Change the old step number to the new one everywhere it appears: the Worker name (`learn-mcp-step-NN`), `package.json`, the server name in the code, `BETTER_AUTH_URL`, and queue and Workflow names. The step then deploys beside the earlier ones, and none of its resources is shared with them (a queue has one consumer, so a shared queue name lets a later step take an earlier step's messages).
+- Give the step its own resources, never the previous step's:
+  - Steps 3 and 4: a new KV namespace for the notes (`learn-mcp-step-NN-notes`).
+  - From step 5: a new D1 sign-in database (`learn-mcp-step-NN-auth`) with the auth migrations applied, and a fresh `.dev.vars` from `.dev.vars.example` with a newly generated `BETTER_AUTH_SECRET`. If the account already has the free plan's 10 D1 databases, stop and show the options in `docs/costs-and-cleanup.md`.
+  - From step 6: a Neon branch `step-NN` from the previous step's branch, with any new migrations applied. Step 6 points a temporary `DATABASE_URL` secret at it until the server moves to Hyperdrive, then deletes that secret.
+  - From step 7: a new Hyperdrive config (query caching off) for the new branch and for each dedicated company's database. The Worker reaches Neon only through Hyperdrive and holds no connection string; only the migration scripts use the owner's connection string, from a git-ignored file.
+- Set `compatibility_date` to today's date in UTC.
+- Run `npm install`, then confirm the typecheck and tests pass.
 
 ## Multi-tenancy
 
@@ -142,7 +165,7 @@ If a step's `package.json` defines different scripts, follow that file. When you
 ## Coding conventions
 
 - TypeScript in strict mode, ES modules, `async`/`await`. No `any` without a comment explaining why.
-- Validate every tool input with a schema (e.g. Zod), and keep input schemas tight: required fields, enums, length limits.
+- Validate every tool input with a Zod 4 schema, and keep input schemas tight: required fields, enums, length limits. Wrap every input and output schema in `z.object(...)`: SDK v2 deprecates passing a bare shape such as `{ name: z.string() }`.
 - Treat tool names, descriptions and schemas as prompts. They are written for the model, so make them clear and specific.
 - Return structured content alongside a short text summary.
 - Set tool annotations correctly (`readOnlyHint`, `destructiveHint`, etc.).
@@ -158,6 +181,7 @@ If a step's `package.json` defines different scripts, follow that file. When you
   - **Queues** (step 12 on): many independent pieces of background work or fan-out. Delivery is at least once, so every consumer write must be idempotent, with a dead-letter queue for repeated failures.
   - **Workflows** (step 13 on): one job with ordered steps, waits (`step.sleep`, `step.waitForEvent`), per-step retries and a status the model can check.
 - Scope every data access to the authenticated user and their company (from step 4 onward). Business rows in Neon carry an `org_id`, and row-level security enforces it per transaction from step 6.
+- **Architecture is the control.** When coding agents write most of the code, nobody reads every line, so the learner governs the shape of the server instead (book lesson 15.10). From step 17, each step keeps an `ARCHITECTURE.md` of the server's boundaries (for example, only the tenant module opens a transaction or sets the tenant; tools never import the database driver) and a `scripts/check-architecture.sh` that CI runs and that fails any change crossing one. Never change a rule and the code it governs in the same change.
 - Keep responses small enough for a model's context: paginate and summarize.
 - Widgets (step 9+) are React, bundled into self-contained `ui://` resources. Respect host theming and keep payloads small.
 - Prefer clarity over cleverness. This is teaching code, so a learner should be able to read every file. Add short comments that explain *why*, not *what*.
@@ -171,7 +195,7 @@ If a step's `package.json` defines different scripts, follow that file. When you
 - `build-mcp-app`: MCP Apps widgets, iframe sandbox and payload budgeting.
 - `build-mcpb`: packaging local servers as bundles. This bootcamp mostly builds remote servers, so it is rarely needed.
 
-Use these skills when building steps. **Don't edit the vendored files.** Note that the vendored `build-mcp-server` Cloudflare reference (`references/deploy-cloudflare-workers.md`, last verified upstream 2026-03) still shows the deprecated `McpAgent` class. This bootcamp uses `createMcpHandler` instead, and the step prompts say so explicitly; keep them that way until upstream catches up. To update them, follow `.claude/skills/README.md`.
+Use these skills when building steps. **Don't edit the vendored files.** Note that the vendored `build-mcp-server` Cloudflare reference (`references/deploy-cloudflare-workers.md`, last verified upstream 2026-03) still shows the deprecated `McpAgent` class. This bootcamp uses `createMcpHandler` instead, and the step prompts say so explicitly; keep them that way until upstream catches up. The skills also show SDK v1 and features the 2026-07-28 spec removed or deprecated (`initialize`, Sampling). **Where a skill and a step prompt disagree, follow the step** (the root README tells learners the same). To update them, follow `.claude/skills/README.md`.
 
 ## Writing step READMEs
 
@@ -191,11 +215,18 @@ Every step's `README.md` follows the same structure, so keep it:
 12. `## Prerequisites` (link the previous step and the main README)
 13. `## Build it with Claude Code` (a one-line `> 🧭` note linking `docs/panaversity-ai-method.md`, then numbered instructions, each followed by a copy-paste prompt in a ```` ```text ```` block)
 14. `## Testing targets`
-15. `## Submission checklist`
-16. `## References`
-17. Footer navigation: previous step · Roadmap · next step
+15. `## Practice questions` (see below)
+16. `## Submission checklist`
+17. `## References`
+18. Footer navigation: previous step · Roadmap · next step
 
-Step 00 (the readiness check) is the one exception to this structure: it has the summary, Stockroom's ask, a `## How it works` section (the order of work and a study-time table), the seven checks (each with "You're ready if", a test and "If not, read"), then `## Why this step matters`, `## What you will build`, `## Prerequisites`, `## Build it with Claude Code`, `## Submission checklist`, `## References` and the footer.
+Steps 22 to 24 (exam preparation) leave out `## Why this technology in an MCP server`, add a `> ⏱️` time note and a `> 🧭` note that the step deploys nothing after Stockroom's ask, and keep every other section.
+
+**Practice questions.** Every step from 1 to 24 has a `## Practice questions` section with ten scenario questions in the CCDV-F 1.1 style: four options, one right answer, "*Choose one.*", and a `> 📝` note saying they aren't graded and add nothing to the submission checklist. The answers are collected at the end of the section, under `### Answers` in a `<details>` block, never next to their question. Each answer gives the letter, why each wrong option is wrong, the exam domain and objective (for example *Domain 8, Tools and MCP (8.1 Tool Design and Response Shaping)*, the format step 22's scorer parses), and a link to the book lesson (chapters 12 to 20) to read. Spread the right answers across A to D within each step, and keep the right answer from being the longest or shortest option. The two mocks in `step-24-timed-practice/mock/` and `mock-b/` are fixed so scores can be compared: each has 70 questions in the Connector sample exam's domain counts (2, 16, 9, 10, 2, 5, 13 and 13 for domains 1 to 8), a domain table at the end of `answers.md`, and no question shared with the sample exam, the other mock or the practice questions. Claude wrote the questions; an expert check of the keys is still owed, so never describe them as verified. If you change a question, keep its domain and the mock's counts, and update the domain table.
+
+Step 10 also has an optional, ungraded `## Check your progress: the Connector sample exam` section between its practice questions and its submission checklist: a first timed sitting of the book's PCDV-F Connector sample exam once every chapter from 12 to 20 has been built, which step 22 compares with its own sitting. It adds no checklist item.
+
+Step 00 (the readiness check) is the other exception to this structure: it has the summary, Stockroom's ask, a `## How it works` section (the order of work and a study-time table), the seven checks (each with "You're ready if", a test and "If not, read"), then `## Why this step matters`, `## What you will build`, `## Prerequisites`, `## Build it with Claude Code`, `## Submission checklist`, `## References` and the footer.
 
 Style:
 - Write plain, friendly English for learners, in full sentences. Explain jargon the first time it appears.
@@ -216,6 +247,7 @@ When you add, rename or reorder a step, update all of these together:
 - the milestones table and the CCDV-F skills map in `README.md`
 - the capstone requirements table in step 21
 - `docs/ccdv-f-skills-map.md` (its Steps column) and `docs/costs-and-cleanup.md` (its Steps column and the Neon branch count)
+- the practice questions of any step whose content changes, and the steps 22 to 24 READMEs if the exam guide, the sample exam or the FDE plan changes
 
 ## Students and submissions
 

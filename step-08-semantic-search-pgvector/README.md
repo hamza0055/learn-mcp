@@ -96,7 +96,7 @@ Every step is built with **Claude in a thread of your bootcamp's Claude project*
 **1. Start a new thread for this step in your bootcamp's Claude project, then copy your step 7 code into `step-08-semantic-search-pgvector/`.**
 
 ```text
-Copy my step-07 code into step-08-semantic-search-pgvector/ so I can build on it. Copy only the source and config files: skip README.md (this folder already has the bootcamp's README, which must not change), NOTES.md, node_modules/, .wrangler/, dist/ and .dev.vars. Then rename the Worker in the wrangler config to learn-mcp-step-08 so it deploys alongside my earlier steps instead of replacing them, run npm install, and confirm the project still builds. Then create a Neon branch named step-08 from my step-07 branch and point this step's database settings (the connection string in .dev.vars and as a secret, and Hyperdrive once the server uses it) at the new branch, so my earlier steps keep working while they are graded.
+Copy my step-07 code into step-08-semantic-search-pgvector/ and set it up as a new step by following "Copying a step" in AGENTS.md, so it deploys as learn-mcp-step-08 with its own resources and my earlier steps keep working while they are graded. Before you create anything, list what you will copy, rename and create, and tell me anything I have to do by hand.
 ```
 
 **2. Switch to plan mode and plan retrieval.**
@@ -108,13 +108,13 @@ Read the book lessons 19.13 to 19.16 and field guide F4 linked in this step, and
 **3. Add pgvector and the passages.**
 
 ```text
-Write a migration that enables the vector extension and creates policy_documents and policy_passages (org_id, document_id, line, content, embedding vector(1024)) with the company in every key, and adds a description embedding column to products. Force row-level security on the new tables with USING and WITH CHECK policies, exactly like step 6. Apply it to every tenant database with the step 7 migration script.
+Write a migration that enables the vector extension and creates policy_documents and policy_passages (org_id, document_id, line, content, embedding vector(1024)) with the company in every key, and adds a description column to products (one plain sentence per sample product, written in the migration) and a description_embedding column for it. Force row-level security on the new tables with USING and WITH CHECK policies, exactly like step 6. Apply it to every tenant database with the step 7 migration script.
 ```
 
 **4. Embed the documents.**
 
 ```text
-Add the AI binding to the wrangler config and an embed() helper that calls @cf/baai/bge-m3 and fails loudly unless every vector has 1,024 numbers. Add a deterministic test embedder selected by an environment variable, so unit tests and CI need no network. Write short sales policies for two companies (discounts, returns, credit terms, as numbered rules, with a lower discount limit for one company), and an npm run embed script that splits them into one passage per rule, embeds them and loads them for each company. Explain why the question and the passages must use the same model.
+Add the AI binding to the wrangler config and an embed() helper that calls @cf/baai/bge-m3 and fails loudly unless every vector has 1,024 numbers. Add a deterministic test embedder selected by an environment variable, and turn remote bindings off in the test config (remoteBindings: false), so unit tests and CI need no network and no Cloudflare login. Write short sales policies for two companies (discounts, returns, credit terms, as numbered rules, with a lower discount limit for one company), and an npm run embed script that splits them into one passage per rule, embeds them and loads them for each company. The embed script runs on my machine and calls Workers AI with an API token: keep the token in a git-ignored file and name it something Wrangler doesn't read, such as WORKERS_AI_API_TOKEN, because Wrangler uses a CLOUDFLARE_API_TOKEN it finds for deploys too. Explain why the question and the passages must use the same model.
 ```
 
 **5. Search that cites or abstains.**
@@ -147,6 +147,107 @@ Show me with EXPLAIN whether a search uses a vector index at this size, add an H
 - ChatGPT (custom MCP server)
 - The retrieval question set, in CI
 
+## Practice questions
+
+> 📝 **Practice in the CCDV-F 1.1 style.** Ten scenario questions, written like the exam's: each has four options and one right answer. Answer them on your own, without AI and without your code open, in about two minutes each. Write your answers on one line in this step's `NOTES.md` (for example `Practice: 1 B, 2 D, 3 A, …`) before you open the answers, then mark them. They were written for this bootcamp, so they are not the exam's own questions, and they aren't graded: they add nothing to this step's submission checklist. If you miss one, read the book section its answer names. [Step 22](../step-22-know-the-exam/) brings your scores together by exam domain.
+
+**1.** A policy search tool embeds passages with one model and embeds questions with another model that produces vectors of the same length. Results look random. Why? *Choose one.*
+
+- **A.** Vectors from different models aren't comparable; embed both sides with one and the same model
+- **B.** The vector index needs rebuilding after each new question, because questions change the space
+- **C.** Cosine distance only works for short texts, so long passages must be split into single words
+- **D.** The threshold is too low, so the search returns passages that are close but not the closest
+
+**2.** A user asks, "Can I give a 40% discount to a new customer?" The company's policies don't cover discounts for new customers. What should a well-built search tool return? *Choose one.*
+
+- **A.** The closest passage it found, with its similarity score, so the model can decide what to say
+- **B.** A generic answer written by the model from its training, labelled as general guidance
+- **C.** The full text of every discount passage, so the model can reason about the gap itself
+- **D.** An abstain result, so that the model says plainly the company's policies don't cover it
+
+**3.** A team changes how policy documents are split into passages. Answers in the demo still look fine. How should they know whether retrieval got worse? *Choose one.*
+
+- **A.** Ask Claude to rate twenty answers on a scale of one to ten, and compare the averages
+- **B.** Run the fixed question set, with its expected sources, and fail the build on a drop
+- **C.** Check that the number of passages after the change is close to the number before it
+- **D.** Read a few answers before and after, and keep the change if the new ones read better
+
+**4.** Passages for every company live in one `policy_passages` table with forced row-level security. A search for company A returns a passage from company B. Which bug most likely caused this? *Choose one.*
+
+- **A.** The embedding model returns vectors that are too similar, so similar policies are mixed up
+- **B.** The HNSW index is approximate, so it sometimes returns rows from other companies by design
+- **C.** The search query runs outside the tenant transaction, or as a role that skips the policies
+- **D.** The threshold is too low, so passages from other companies pass it when the text is similar
+
+**5.** Users search products by codes such as `SKU-4471-B`, and search by meaning ranks the right product low. What does the book suggest? *Choose one.*
+
+- **A.** Raise the vector dimensions from 1,024 to 4,096, so codes get more room in the vector
+- **B.** Add search by words beside it, and keep it only if the question set shows it helps
+- **C.** Drop the threshold, so more results come back and the right product appears somewhere
+- **D.** Ask users to describe the product in words instead of typing the code they already know
+
+**6.** Each search returns the passage text but no source. A manager can't check where an answer came from. What should every result carry? *Choose one.*
+
+- **A.** The document and line number of each passage, so a person can check the source
+- **B.** The passage's embedding vector, so the model can show how close the match was
+- **C.** The full document the passage came from, so the model can quote more context
+- **D.** A confidence score from the model, written after it reads the passage
+
+**7.** A learner wants `npm run typecheck` to run every time Claude Code edits a TypeScript file in the step, whatever the prompt says, so that Claude sees any errors straight away. What should they set up? *Choose one.*
+
+- **A.** A line in `CLAUDE.md` telling Claude to run the typecheck after each file it edits
+- **B.** A skill named `typecheck` that Claude loads whenever it decides the step needs it
+- **C.** A GitHub Action that runs the typecheck once the learner pushes the step's commit
+- **D.** A `PostToolUse` hook on file edits, in the project's settings, that runs the check
+
+**8.** A migration creates `embedding vector(768)`, but the model the server uses returns 1,024 numbers. What happens, and what is the fix? *Choose one.*
+
+- **A.** Postgres truncates each vector to 768 numbers, which slightly lowers the quality of search
+- **B.** Inserts fail on the mismatch; make the column `vector(1024)` to match the model
+- **C.** pgvector pads shorter columns automatically, so nothing needs to change in the migration
+- **D.** The index quietly ignores the extra numbers, so only searches are affected, not inserts
+
+**9.** A table has 2,000 passages and an HNSW index. `EXPLAIN` shows the planner doing a sequential scan, and searches take 8 ms. A teammate wants to force the index. What is the best advice? *Choose one.*
+
+- **A.** Force the index anyway, because indexes are always faster than scanning a table
+- **B.** Drop pgvector and move the passages into a dedicated vector database for speed
+- **C.** Leave it: at this size a scan is fast and exact, so the index can wait for now
+- **D.** Split the table into one table per company, so that each scan reads fewer rows
+
+**10.** A model answers a policy question, cites document `returns.md` line 4, but line 4 says something different from the answer. Which check would catch this in the eval? *Choose one.*
+
+- **A.** Check that every answer includes a citation, whatever the citation says
+- **B.** Check the answer's length, because wrong answers are usually longer than right ones
+- **C.** Ask the model to confirm its own citation after it answers, and count its confirmations
+- **D.** Compare each cited line with the expected document and line in the question set
+
+### Answers
+
+<details>
+<summary>Open the answers only after you have answered all ten</summary>
+
+**1. A.** Similarity only means something when both sides come from the same model. (B) and (C) are false, and (D) wouldn't make every result random. *Domain 6, Prompt and Context Engineering (6.4 Grounding and Source Citation). Read:* [19.14 Where does a search by meaning go wrong?](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/embeddings-and-pgvector-in-depth/)
+
+**2. D.** Below the threshold, the tool abstains, so the model doesn't present the nearest wrong rule as an answer. (A) invites a wrong citation, (B) answers without the documents, and (C) floods context without a source. *Domain 6, Prompt and Context Engineering (6.4 Grounding and Source Citation). Read:* [19.15 What if the policies do not answer the question?](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/answers-that-cite-or-abstain/)
+
+**3. B.** A fixed question set with expected results measures retrieval on every change. (A) is an uncalibrated judge, (C) measures the wrong thing, and (D) is a feeling, not a measurement. *Domain 4, Eval, Testing, and Debugging (4.1 Evaluation Design). Read:* [19.16 How do you know the search still works?](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/measuring-retrieval/)
+
+**4. C.** With forced RLS, another company's row can only appear if the query ran without the company set, or as a role that bypasses policies. (A), (B) and (D) affect ranking, not visibility. *Domain 7, Security and Safety (7.2 Deterministic Guardrails and Least Privilege). Read:* [19.8 What if a query forgets its company filter?](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/row-level-security/)
+
+**5. B.** Exact codes are what search by words does well, and the question set decides whether hybrid search earns its place. (A) doesn't match the model, (C) hides the problem, and (D) moves it to users. *Domain 6, Prompt and Context Engineering (6.4 Grounding and Source Citation). Read:* [19.14 Where does a search by meaning go wrong?](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/embeddings-and-pgvector-in-depth/)
+
+**6. A.** A citation is the document and line. (B) is meaningless to people, (C) bloats context, and (D) is self-assessment, not a source. *Domain 6, Prompt and Context Engineering (6.4 Grounding and Source Citation). Read:* [19.15 What if the policies do not answer the question?](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/answers-that-cite-or-abstain/)
+
+**7. D.** A hook runs every time its event fires, so the check can't be skipped, and its output goes back to Claude. (A) and (B) depend on the model choosing to do it, and (C) runs only after the push, too late to guide the edit. *Domain 3, Claude Code (3.2 Claude Code Customization and Extension). Read:* [16.2 Choosing the right piece](https://agentfactory.panaversity.org/building-ai-workers/skills-and-plugins/choosing-the-right-piece/)
+
+**8. B.** The column must match the model's dimensions. (A), (C) and (D) describe behaviour pgvector doesn't have. *Domain 6, Prompt and Context Engineering (6.4 Grounding and Source Citation). Read:* [Field guide F4, Embeddings and vectors from zero](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/field-guide-business-data-and-retrieval/#f4-embeddings-and-vectors-from-zero)
+
+**9. C.** Small tables scan quickly and exactly; an index trades exactness for speed at scale. (A) is false, (B) adds a database without need, and (D) breaks the shared-table design. *Domain 5, Model Selection and Optimization (5.1 Generation Mechanics and Model Options). Read:* [19.14 Where does a search by meaning go wrong?](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/embeddings-and-pgvector-in-depth/)
+
+**10. D.** Grounding is checked against expected sources. (A) only checks the format, (B) is not evidence, and (C) asks the model to grade itself. *Domain 4, Eval, Testing, and Debugging (4.1 Evaluation Design). Read:* [19.16 How do you know the search still works?](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/measuring-retrieval/)
+
+</details>
+
 ## Submission checklist
 
 Submit through your **fork**, following [SUBMITTING.md](../SUBMITTING.md). ⛔ Do not open a pull request to the bootcamp repo.
@@ -162,6 +263,7 @@ Submit through your **fork**, following [SUBMITTING.md](../SUBMITTING.md). ⛔ D
 - [ ] Project defence recorded (up to five minutes: it works, one tool end to end, one tenant-isolation decision, one change you made; see [SUBMITTING.md](../SUBMITTING.md#10-defend-your-project)) and its link added to this step's NOTES.md
 - [ ] Screenshots are committed in this step's folder as `claude.png` and `chatgpt.png` (add more files if you need them, and crop out anything private), showing a cited policy answer and an abstention in **Claude** and **ChatGPT**
 - [ ] NOTES.md starts with this step's live `/mcp` URL
+- [ ] **[Reflection](../docs/take-charge-of-your-own-learning.md#after-each-step-reflect):** `NOTES.md` ends with three lines in your own words: what you learned, what was hard and how you got past it, and what you will learn next on your own
 - [ ] Tagged `step-08-done` and pushed (in GitHub Desktop: **History**, right-click the commit, **Create Tag…**, then **Push origin**)
 - [ ] Submitted once through the [form](https://forms.gle/u1m8F7UjDJxk3J9M6), or your response there updated: fork URL, the last step you completed and its live server URL (see [SUBMITTING.md](../SUBMITTING.md#8-submit-your-work))
 

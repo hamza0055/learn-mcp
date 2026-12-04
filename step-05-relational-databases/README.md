@@ -22,6 +22,7 @@ This bootcamp is the hands-on companion to [The AI Agent Factory](https://agentf
 - [Neon: architecture overview](https://neon.com/docs/introduction/architecture-overview). What serverless Postgres is.
 - [Neon: branching](https://neon.com/docs/introduction/branching). A throwaway copy of your database for trying designs and migrations.
 - [Neon: roles](https://neon.com/docs/manage/roles). The database users the server connects as.
+- [Neon: connect from Cloudflare Workers](https://neon.com/docs/guides/cloudflare-workers). Why node-postgres with Hyperdrive is the recommended way to reach Neon from a Worker.
 - [Cloudflare Workers: secrets](https://developers.cloudflare.com/workers/configuration/secrets/). Keeping the Neon connection string out of git.
 - [PostgreSQL: data definition](https://www.postgresql.org/docs/current/ddl.html). Tables, constraints and keys in Postgres itself.
 - [PostgreSQL: queries](https://www.postgresql.org/docs/current/queries.html). `SELECT`, joins and grouping.
@@ -94,19 +95,19 @@ Every step is built with **Claude in a thread of your bootcamp's Claude project*
 **1. Start a new thread for this step in your bootcamp's Claude project, then copy your step 4 code into `step-05-relational-databases/`.**
 
 ```text
-Copy my step-04 code into step-05-relational-databases/ so I can build on it. Copy only the source and config files: skip README.md (this folder already has the bootcamp's README, which must not change), NOTES.md, node_modules/, .wrangler/, dist/ and .dev.vars. Then rename the Worker in the wrangler config to learn-mcp-step-05 so it deploys alongside my earlier steps instead of replacing them, run npm install, and confirm the project still builds.
+Copy my step-04 code into step-05-relational-databases/ and set it up as a new step by following "Copying a step" in AGENTS.md, so it deploys as learn-mcp-step-05 with its own resources and my earlier steps keep working while they are graded. Before you create anything, list what you will copy, rename and create, and tell me anything I have to do by hand.
 ```
 
-**2. Create a Neon project in the Neon console, then switch to plan mode and plan the change.**
+**2. In the Neon console (or with the [`neonctl`](https://neon.com/docs/reference/neon-cli) command-line tool), create a Neon project, a branch named `step-05` and a dev branch from it, then switch to plan mode and plan the change.** Claude may not have access to your Neon account, so you make the branches yourself.
 
 ```text
-Plan how to add Neon Postgres to this MCP server as its business database, keeping D1 for auth only and replacing the KV notes tools (and the NOTES binding) with sales data. Recommend a Postgres driver that works on Cloudflare Workers and a simple migration runner that lives in this project, and explain why. Create a Neon branch named step-05 for this step, and a dev branch from it to experiment on, so each later step can get its own branch and never break this one while it is graded.
+Plan how to add Neon Postgres to this MCP server as its business database, keeping D1 for auth only and replacing the KV notes tools (and the NOTES binding) with sales data. Use node-postgres (pg), the driver Neon recommends with Hyperdrive, which step 6 adds, and plan a simple migration runner that lives in this project; explain why. I have created a Neon branch named step-05 for this step and a dev branch from it to experiment on, so each later step can get its own branch and never break this one while it is graded. Plan tests that run against a test database the test run owns (a local Postgres or a Neon branch made for the run), not a mock, because a mock can't catch a wrong SQL statement.
 ```
 
 **3. Connect the server to Neon.**
 
 ```text
-Store the Neon connection string as a Wrangler secret (and in .dev.vars for local runs), connect to Neon from the Worker, and add an npm script that applies the numbered SQL files in db/migrations/ in order and records which ones ran. Explain tables, rows, primary keys and foreign keys using what we create.
+Store the Neon connection string as a Wrangler secret (and in .dev.vars for local runs), connect to Neon from the Worker with pg (attach an error listener to every Client, so a dropped connection is logged instead of crashing the request as an unhandled error), and add an npm script that applies the numbered SQL files in db/migrations/ in order and records which ones ran. Explain tables, rows, primary keys and foreign keys using what we create.
 ```
 
 **4. Load the flat spreadsheet.**
@@ -138,6 +139,107 @@ Apply the migrations to a fresh Neon branch, set the secret, deploy, and give me
 - claude.ai and Claude Desktop (primary)
 - ChatGPT (custom MCP server)
 
+## Practice questions
+
+> 📝 **Practice in the CCDV-F 1.1 style.** Ten scenario questions, written like the exam's: each has four options and one right answer. Answer them on your own, without AI and without your code open, in about two minutes each. Write your answers on one line in this step's `NOTES.md` (for example `Practice: 1 B, 2 D, 3 A, …`) before you open the answers, then mark them. They were written for this bootcamp, so they are not the exam's own questions, and they aren't graded: they add nothing to this step's submission checklist. If you miss one, read the book section its answer names. [Step 22](../step-22-know-the-exam/) brings your scores together by exam domain.
+
+**1.** A spreadsheet of orders has one row per order line, with the customer's name, city and phone repeated on every line. When a customer moves, half of their rows still show the old city. Which design change removes this problem? *Choose one.*
+
+- **A.** Add a `last_updated` column to every row, so reports can pick the newest city for each customer
+- **B.** Keep one row per order line, but run a nightly job that copies the newest city onto every row
+- **C.** Move customer details into a `customers` table with one row each, and point orders to it by key
+- **D.** Store the city in a JSON column on each order line, so each row can hold the full history of moves
+
+**2.** An `order_items` table has the key `(order_id, product_id)` and also a `product_name` column. Which normal form does this break, and why? *Choose one.*
+
+- **A.** Second normal form, because `product_name` depends on only part of the key, the product
+- **B.** First normal form, because `product_name` holds more than one value in each cell
+- **C.** Third normal form, because `product_name` depends on `order_id`, which is a non-key column
+- **D.** No normal form, because a name is just a label and can be stored anywhere it is useful
+
+**3.** A learner edits the project instructions to add a rule about migrations while a thread is already building step 5. What happens to that running thread? *Choose one.*
+
+- **A.** It restarts at once with the new instructions and loses the work it has done so far
+- **B.** It picks up the change on its next turn, because instructions are reread every turn
+- **C.** It stops and waits for the learner to approve the new instructions inside the thread
+- **D.** It keeps its old instructions, so the learner tells it the new rule in its own thread
+
+**4.** A team wants Claude to answer questions such as "who were our top customers last month?" from Neon. One proposal is a tool that runs any SQL the model writes. Which design is safer and still useful? *Choose one.*
+
+- **A.** Allow any SQL, but run it inside a transaction that is always rolled back, so nothing is ever changed
+- **B.** A tool that takes one of several named questions and runs a fixed, reviewed, parameterized query
+- **C.** Allow only `SELECT` statements, checked with a regular expression before the query is sent
+- **D.** Let the model write SQL, and show it to the user to approve before the server runs each query
+
+**5.** A developer's tool builds SQL like `"SELECT * FROM orders WHERE customer_name = '" + name + "'"`. A customer's name includes a single quote, and the tool fails. What is the root problem and fix? *Choose one.*
+
+- **A.** The query concatenates input into SQL; pass `name` as a query parameter so the driver handles it
+- **B.** The column is too short for some names; widen it so names with quotes can be stored and matched
+- **C.** The driver doesn't support Unicode names; switch to a driver that encodes names before sending them
+- **D.** Names should be stored without punctuation; strip quotes from every name before inserting it
+
+**6.** A developer changes a table's shape by editing the original `001_create_tables.sql` file and re-running it on their database. Teammates' databases and production now differ. What should they have done? *Choose one.*
+
+- **A.** Edited the file in place, and asked every teammate to drop their database and run all files again
+- **B.** Changed the production database by hand first, then copied the change into the original file
+- **C.** Added a new numbered migration that makes the change, so every database applies it once in order
+- **D.** Kept the change out of git, so each environment can be adjusted on its own when it is needed
+
+**7.** A Neon connection string with the database password must reach the Worker. Where should it go for production? *Choose one.*
+
+- **A.** In `wrangler.jsonc` under `vars`, with that config file listed in `.gitignore`
+- **B.** In a Wrangler secret, with a local `.dev.vars` file that git ignores for development
+- **C.** In a git-ignored `.dev.vars` file, which Wrangler uploads with each deploy
+- **D.** In a KV value the Worker reads on each request, keyed by the environment's name
+
+**8.** A developer wants every new SQL migration reviewed for a missing `org_id` and a missing down step. The review reads many files, and they don't want its output to fill the main session's context. What fits best? *Choose one.*
+
+- **A.** A longer `CLAUDE.md` listing every migration rule, read at the start of each session
+- **B.** A `/review` command run in the main session after each migration is written
+- **C.** A skill with the review rules, loaded into the main session when needed
+- **D.** A reviewer subagent with read-only tools that returns a short verdict for each file
+
+**9.** A `describe_schema` tool returns every table with every column, every index and sample rows. The model's answers about the design get vaguer as the schema grows. What should change? *Choose one.*
+
+- **A.** Return each table's columns, keys and links, with no sample rows, so the result stays small
+- **B.** Return the raw `pg_catalog` output, because the model understands Postgres internals well
+- **C.** Split the tool into one tool per table, so the model must call twenty tools to see the design
+- **D.** Ask the model to read the migration files instead, because they always match the live schema
+
+**10.** A learner asks Claude Code to write a query for "revenue by month". The query runs and returns numbers. Before trusting it, what should the learner do? *Choose one.*
+
+- **A.** Ask a second model to review the SQL, and accept it if both models agree that it is correct
+- **B.** Check that the totals look reasonable against last year's monthly revenue figures
+- **C.** Read the SQL, and check its result against a total worked out another way on a small sample
+- **D.** Add a Vitest snapshot test that records the query's current output as expected
+
+### Answers
+
+<details>
+<summary>Open the answers only after you have answered all ten</summary>
+
+**1. C.** Each fact belongs in the table it describes, stored once, so an update happens in one place. (A) and (B) keep the duplicates and try to patch them, and (D) makes the data harder to query without removing the copies. *Domain 6, Prompt and Context Engineering (6.3 Structured Output and Defensive Parsing). Read:* [19.5 Where does each fact belong?](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/third-normal-form-in-detail/)
+
+**2. A.** With a composite key, every other column must depend on the whole key; the product's name depends on the product alone. (B) misreads the column, (C) gets the dependency wrong, and (D) ignores the update anomaly. *Domain 6, Prompt and Context Engineering (6.3 Structured Output and Defensive Parsing). Read:* [19.5 Where does each fact belong?](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/third-normal-form-in-detail/)
+
+**3. D.** Changes to project instructions reach new threads, not running ones, so a running thread has to be told in its own message box. (A), (B) and (C) describe behaviour projects don't have. *These app details were checked against Anthropic's docs in December 2026, and the app's names may change.* *Domain 3, Claude Code (3.1 Claude Code Operation). Read:* [12.6 Many sessions at once: a coordinator, threads and side chats](https://agentfactory.panaversity.org/building-ai-workers/agentic-coding/many-sessions/)
+
+**4. B.** Fixed, parameterized queries mean the model never writes SQL, so it can't read another company's rows or run something expensive. (A) and (C) still let it read anything, and (D) asks users to review SQL they can't judge. *Domain 7, Security and Safety (7.2 Deterministic Guardrails and Least Privilege). Read:* [19.3 How do you read SQL an agent wrote?](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/reading-sql/)
+
+**5. A.** String-built SQL breaks on quotes and opens the door to SQL injection; parameters keep data separate from the query. (B) and (C) misdiagnose, and (D) damages the data to hide the bug. *Domain 7, Security and Safety (7.1 Prompt Injection and Jailbreak Defense). Read:* [19.3 How do you read SQL an agent wrote?](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/reading-sql/)
+
+**6. C.** Numbered migrations, applied once and in order, keep every database the same. (A) destroys data, (B) lets environments drift, and (D) loses the record of the change. *Domain 2, Applications and Integration (2.3 Configuration and SDLC Integration). Read:* [19.6 How do you change tables that are in use?](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/changing-the-tables-safely/)
+
+**7. B.** Production secrets go into Wrangler secrets, with a git-ignored `.dev.vars` for local work. (A) still uploads the value as a plain-text variable visible in the dashboard, (C) is wrong because `.dev.vars` is read only in local development and never deployed, and (D) stores it as ordinary data that anyone with the binding or dashboard access can read. *Domain 7, Security and Safety (7.3 API Key and Credential Handling). Read:* [Field guide F6, Deploying to Cloudflare Workers](https://agentfactory.panaversity.org/building-ai-workers/connectors-and-mcp/field-guide-connectors/#f6-deploying-to-cloudflare-workers)
+
+**8. D.** A subagent works in its own context with limited tools and hands back only the result. (A) loads rules but doesn't review, and (B) and (C) run the review in the main session, so reading every file still fills its context. *Domain 3, Claude Code (3.2 Claude Code Customization and Extension). Read:* [16.2 Choosing the right piece](https://agentfactory.panaversity.org/building-ai-workers/skills-and-plugins/choosing-the-right-piece/)
+
+**9. A.** A shaped, minimal result gives the model what it needs to explain the design. (B) is noisy, (C) multiplies calls and tools, and (D) is not guaranteed true and not reachable by the model. *Domain 8, Tools and MCP (8.1 Tool Design and Response Shaping). Read:* [17.2 How does the model pick the right tool?](https://agentfactory.panaversity.org/building-ai-workers/connectors-and-mcp/a-tool-is-its-description/)
+
+**10. C.** Read the SQL and verify the result independently on data you know. (A) swaps a check against data for a second opinion, (B) checks only that the numbers look plausible, not that they are right, and (D) records whatever the query returns now as the expected answer. *Domain 4, Eval, Testing, and Debugging (4.1 Evaluation Design). Read:* [19.3 How do you read SQL an agent wrote?](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/reading-sql/)
+
+</details>
+
 ## Submission checklist
 
 Submit through your **fork**, following [SUBMITTING.md](../SUBMITTING.md). ⛔ Do not open a pull request to the bootcamp repo.
@@ -152,6 +254,7 @@ Submit through your **fork**, following [SUBMITTING.md](../SUBMITTING.md). ⛔ D
 - [ ] It works in ChatGPT (custom MCP server)
 - [ ] Screenshots are committed in this step's folder as `claude.png` and `chatgpt.png` (add more files if you need them, and crop out anything private), showing the model explaining your schema and answering a business question in **Claude** and **ChatGPT**
 - [ ] NOTES.md starts with this step's live `/mcp` URL
+- [ ] **[Reflection](../docs/take-charge-of-your-own-learning.md#after-each-step-reflect):** `NOTES.md` ends with three lines in your own words: what you learned, what was hard and how you got past it, and what you will learn next on your own
 - [ ] Tagged `step-05-done` and pushed (in GitHub Desktop: **History**, right-click the commit, **Create Tag…**, then **Push origin**)
 - [ ] Submitted once through the [form](https://forms.gle/u1m8F7UjDJxk3J9M6), or your response there updated: fork URL, the last step you completed and its live server URL (see [SUBMITTING.md](../SUBMITTING.md#8-submit-your-work))
 
