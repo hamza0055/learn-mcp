@@ -1,0 +1,86 @@
+// A smoke test of the RUNNING Worker, the way Claude uses it: sign up a new
+// user through the full OAuth flow, then call the order tools over /mcp.
+//
+//   npm run dev                       (in one terminal: wrangler dev on :8788)
+//   node scripts/smoke.mjs            (in another; default http://localhost:8788)
+//   node scripts/smoke.mjs --seed     also copies the demo sales into the new
+//                                     user's company on the dev branch first
+//
+// It needs no secrets; the user it creates is a throwaway test user.
+import { createHash, randomUUID } from "node:crypto";
+import { execFileSync } from "node:child_process";
+
+const BASE = process.argv.find((a) => a.startsWith("http")) ?? "http://localhost:8788";
+const REDIRECT = "https://claude.ai/api/mcp/auth_callback";
+const b64url = (buf) => buf.toString("base64").replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
+
+function signedQuery(url) {
+  const names = new Set(url.searchParams.getAll("ba_param"));
+  const out = new URLSearchParams();
+  for (const [k, v] of url.searchParams) if (k === "sig" || k === "ba_param" || names.has(k)) out.append(k, v);
+  return out.toString();
+}
+
+async function call(path, init = {}) {
+  const res = await fetch(`${BASE}${path}`, { redirect: "manual", ...init });
+  if (res.status >= 400) throw new Error(`${path} -> ${res.status} ${await res.text()}`);
+  return res;
+}
+
+// 1. Sign up and connect, like an MCP client.
+const reg = await (await call("/api/auth/oauth2/register", {
+  method: "POST",
+  headers: { "content-type": "application/json" },
+  body: JSON.stringify({ client_name: "Smoke test", redirect_uris: [REDIRECT], token_endpoint_auth_method: "none" }),
+})).json();
+const verifier = randomUUID() + randomUUID();
+const authorize = new URLSearchParams({
+  response_type: "code", client_id: reg.client_id, redirect_uri: REDIRECT, scope: "openid profile email offline_access",
+  state: "smoke", code_challenge: b64url(createHash("sha256").update(verifier).digest()), code_challenge_method: "S256", resource: `${BASE}/mcp`,
+});
+const authRes = await call(`/api/auth/oauth2/authorize?${authorize}`);
+// Browsers get a 302; Node's fetch looks like a CORS request, so we get JSON {url}.
+const signInUrl = new URL(authRes.status === 302 ? authRes.headers.get("location") : (await authRes.json()).url, BASE);
+const email = `smoke-${randomUUID().slice(0, 8)}@example.com`;
+const signUp = await call("/api/auth/sign-up/email", {
+  method: "POST",
+  headers: { "content-type": "application/json", accept: "application/json", origin: BASE },
+  body: JSON.stringify({ name: "Smoke", email, password: `pw-${randomUUID()}`, oauth_query: signedQuery(signInUrl) }),
+});
+const cookie = signUp.headers.getSetCookie().map((c) => c.split(";")[0]).join("; ");
+const consentUrl = new URL((await signUp.json()).url, BASE);
+const consent = await (await call("/api/auth/oauth2/consent", {
+  method: "POST",
+  headers: { "content-type": "application/json", accept: "application/json", cookie, origin: BASE },
+  body: JSON.stringify({ accept: true, oauth_query: signedQuery(consentUrl) }),
+})).json();
+const code = new URL(consent.url).searchParams.get("code");
+const token = await (await call("/api/auth/oauth2/token", {
+  method: "POST",
+  headers: { "content-type": "application/x-www-form-urlencoded" },
+  body: new URLSearchParams({ grant_type: "authorization_code", code, redirect_uri: REDIRECT, client_id: reg.client_id, code_verifier: verifier, resource: `${BASE}/mcp` }),
+})).json();
+
+// 2. Call tools over /mcp.
+let id = 0;
+async function tool(name, args = {}) {
+  const res = await call("/mcp", {
+    method: "POST",
+    headers: { "content-type": "application/json", accept: "application/json, text/event-stream", authorization: `Bearer ${token.access_token}` },
+    body: JSON.stringify({ jsonrpc: "2.0", id: ++id, method: "tools/call", params: { name, arguments: args } }),
+  });
+  const body = await res.text();
+  const json = body.startsWith("{") ? body : body.split("\n").find((l) => l.startsWith("data: ")).slice(6);
+  return JSON.parse(json).result;
+}
+
+const me = (await tool("whoami")).structuredContent;
+console.log(`Signed up ${email}, company ${me.orgId}`);
+if (process.argv.includes("--seed")) execFileSync(process.execPath, ["scripts/seed.mjs", me.orgId], { stdio: "inherit" });
+
+const show = (label, r) => console.log(`\n--- ${label}${r.isError ? " (error)" : ""}\n${r.content[0].text.split("\n").slice(0, 8).join("\n")}`);
+const page1 = await tool("list_orders", { limit: 3 });
+show("list_orders, page 1", page1);
+if (page1.structuredContent?.next_cursor) show("list_orders, page 2", await tool("list_orders", { limit: 3, cursor: page1.structuredContent.next_cursor }));
+show("get_sales_summary by month, 2026 Q1", await tool("get_sales_summary", { group_by: "month", from_date: "2026-01-01", to_date: "2026-03-31" }));
+show("create_order", await tool("create_order", { customer: "Hamid Kiryana", items: [{ product: "Cooking Oil 1L", quantity: 2 }] }));
