@@ -1,0 +1,61 @@
+# Step 08: the retrieval question set and the search tests, on every push and
+# pull request that touches step 08. No Cloudflare login and no Neon: a
+# throwaway Postgres with pgvector runs beside the job, and the deterministic
+# test embedder stands in for bge-m3. The job FAILS if found-in-top-three,
+# abstentions or the product search drop below evals/baseline.json, or if a
+# test fails (including: one company's search never returns another's passage).
+name: step-08 retrieval
+
+on:
+  push:
+    paths: ["step-08-semantic-search-pgvector/**", ".github/workflows/step-08-retrieval.yml"]
+  pull_request:
+    paths: ["step-08-semantic-search-pgvector/**", ".github/workflows/step-08-retrieval.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  retrieval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: step-08-semantic-search-pgvector
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: neondb
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      # Throwaway CI database only: these are not real credentials.
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/neondb?sslmode=disable
+      CONNECTOR_DATABASE_URL: postgresql://mcp_connector:ci-only@localhost:5432/neondb?sslmode=disable
+      SKIP_DEDICATED: "1"
+      NODE_NO_WARNINGS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-08-semantic-search-pgvector/package-lock.json
+      - run: npm ci
+      - name: Migrations (the same files as Neon)
+        run: npm run migrate
+      - name: Let the connector role log in (row-level security applies to it)
+        run: node -e "const pg=require('pg');const c=new pg.Client({connectionString:process.env.DATABASE_URL});c.connect().then(()=>c.query(\"ALTER ROLE mcp_connector WITH LOGIN PASSWORD 'ci-only'\")).then(()=>c.end())"
+      - name: Load the two test companies' policies and products (test embedder)
+        run: npm run embed -- --eval-companies --embedder test
+      - name: Retrieval question set (fails if a number drops)
+        run: npm run eval:retrieval -- --embedder test --check
+      - name: Search and tenant-isolation tests (real Postgres)
+        run: npx vitest run -c vitest.matrix.config.ts test/retrieval
+      - name: Typecheck and Worker tests (offline, test embedder)
+        run: npx tsc && npx tsc -p test && npx vitest run

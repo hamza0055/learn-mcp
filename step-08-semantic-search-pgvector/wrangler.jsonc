@@ -1,0 +1,78 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // The Worker's name: it becomes part of the public URL
+  // https://learn-mcp-step-08.<your-subdomain>.workers.dev
+  "name": "learn-mcp-step-08",
+  // The file Wrangler bundles and runs.
+  "main": "src/index.ts",
+  // Which version of the Workers runtime behaviour to use.
+  // Dates from 2026-08-04 turn on Node.js compatibility by default,
+  // so no nodejs_compat flag is needed.
+  "compatibility_date": "2026-12-04",
+  // Cloudflare D1: a SQLite database used ONLY for sign-in data.
+  // Each step has its OWN auth database. (Sharing step 04's failed: the
+  // signing key in the jwks table is encrypted with step 04's secret, so this
+  // Worker could not use it and token requests crashed.)
+  // (users, sessions, companies, members, OAuth clients and tokens).
+  // In the code it appears as env.AUTH_DB. Created with
+  // `npx wrangler d1 create learn-mcp-step-08-auth`.
+  // Tables come from migrations/ via `npx wrangler d1 migrations apply`.
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "learn-mcp-step-08-auth",
+      "database_id": "8aa3b5d9-da44-4836-8f66-eccfd4c4b19b",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Cloudflare Hyperdrive: a connection pool in front of Neon (branch step-08),
+  // logging in as the least-privilege role mcp_connector. In the code it is
+  // env.HYPERDRIVE; env.HYPERDRIVE.connectionString is what `pg` connects to.
+  // Created by `npm run connector-role -- --hyperdrive learn-mcp-step-08`
+  // with query caching OFF (a cache keyed on the SQL text alone doesn't see
+  // which company is asking, so it could hand one company another's rows).
+  // Locally, `wrangler dev` and the tests skip Hyperdrive and connect straight
+  // to the dev branch: CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE.
+  //
+  // STEP 07: one Hyperdrive config PER TENANT DATABASE (db/tenant-databases.json).
+  //   HYPERDRIVE            -> the shared database (neondb), every shared-tier company
+  //   HYPERDRIVE_ENTERPRISE -> stockroom_enterprise, the dedicated database of the
+  //                            enterprise company (D1 table "tenant" says who that is)
+  // Only the tenant router (src/tenant-router.ts) picks between them.
+  // Locally each one reads CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_<BINDING>.
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "0af429478edb4d578a67bf7273b5c112"
+    },
+    {
+      "binding": "HYPERDRIVE_ENTERPRISE",
+      "id": "2f0f802e205640d6ba42af7421e9b1d5"
+    }
+  ],
+  // Workers KV: a small cache of per-company settings. Every key starts with
+  // the company (org:<orgId>:settings, built with tenantKey() in src/tenant.ts),
+  // so two companies can never read each other's entry.
+  "kv_namespaces": [
+    {
+      "binding": "CACHE",
+      "id": "7e14639a46f74e71a52bf8a17d87a8f4"
+    }
+  ],
+  // Workers AI: the embeddings model (bge-m3, 1,024 numbers per text) that
+  // turns policy rules, product descriptions and questions into vectors.
+  // In the code it is env.AI. Free allowance: 10,000 neurons a day.
+  // The tests never call it: vitest.config.ts turns remote bindings off and
+  // sets EMBEDDER=test (a deterministic, offline embedder).
+  "ai": { "binding": "AI" },
+  // Plain (non-secret) settings. BETTER_AUTH_URL is the public address of this
+  // Worker; Better Auth uses it as the token issuer and builds the /mcp
+  // resource URL from it. For local dev, .dev.vars overrides it.
+  // The secret BETTER_AUTH_SECRET is NOT here: set it with
+  // `npx wrangler secret put BETTER_AUTH_SECRET` (and in .dev.vars locally).
+  "vars": {
+    "BETTER_AUTH_URL": "https://learn-mcp-step-08.hamza0055.workers.dev",
+    // Which embedder the tools use: "workers-ai" (bge-m3) live, "test" in tests.
+    "EMBEDDER": "workers-ai"
+  }
+}
