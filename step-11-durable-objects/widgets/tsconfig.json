@@ -1,0 +1,17 @@
+{
+  // Type-checks the widgets (browser code), separate from the Worker code.
+  "compilerOptions": {
+    "target": "es2022",
+    "lib": ["es2022", "dom", "dom.iterable"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "isolatedModules": true,
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "types": []
+  },
+  "include": ["**/*.ts", "**/*.tsx", "css.d.ts"],
+  "exclude": ["dist"]
+}

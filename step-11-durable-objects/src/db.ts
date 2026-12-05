@@ -1,0 +1,82 @@
+// Neon Postgres: the business database (customers, products, orders).
+//
+// HOW THE WORKER REACHES IT (step 07)
+//   Worker --(Hyperdrive)--> Neon, as the role mcp_connector: the shared
+//   database on branch step-11, or a dedicated company's own database
+//   (src/tenant-router.ts picks which).
+//   Hyperdrive keeps a pool of open connections to Neon close to the
+//   database, so each request skips the slow TCP + TLS + login handshake.
+//   We use the ordinary Postgres driver `pg` over TCP; Hyperdrive gives us a
+//   connection string (env.HYPERDRIVE.connectionString) that points at it.
+//
+// THE ONE RULE: every query runs inside forTenant().
+//   forTenant opens a transaction, tells Postgres which company is asking
+//   with set_config('app.tenant_id', <company>, true), runs the tool's
+//   queries and commits. Row-level security (db/migrations/006) then shows
+//   and accepts ONLY that company's rows. With no company set, a query sees
+//   nothing at all.
+//
+//   Why set_config(..., true) and not SET? The "true" makes the setting LOCAL
+//   to this transaction. Hyperdrive pools connections, so the next request
+//   may get the same connection; a session-wide SET would leak our company
+//   into someone else's request. A transaction-local setting dies at COMMIT.
+//
+// SAFETY: queries are written with the sql`...` tag. Values inside ${...}
+// are sent separately from the SQL text as parameters ($1, $2 ...), so they
+// can never change what the query does (no SQL injection). The company id
+// goes in the same way.
+import type { Client as PgClient } from "pg";
+
+export type Row = Record<string, unknown>;
+
+/** A tagged template: sql`SELECT ... WHERE x = ${value}` -> rows. */
+export type Sql = (strings: TemplateStringsArray, ...values: unknown[]) => Promise<Row[]>;
+
+/** What a tool needs to reach the database for one caller. */
+export type TenantCtx = {
+  /** The caller's company, from the verified token (never from tool input). */
+  orgId: string;
+  /** Where to connect: Hyperdrive in the Worker, a Neon branch in tests. */
+  connectionString: string;
+};
+
+/** Builds "SELECT ... $1 ..." plus the values array from a tagged template. */
+function toQuery(strings: TemplateStringsArray, values: unknown[]) {
+  let text = strings[0];
+  for (let i = 0; i < values.length; i++) text += `$${i + 1}${strings[i + 1]}`;
+  return { text, values };
+}
+
+/**
+ * Run `fn` as the given company, inside ONE transaction.
+ * Every tool's database work goes through here, so no query can run
+ * without a company set. If fn throws, the transaction is rolled back and
+ * nothing it wrote is kept.
+ */
+export async function forTenant<T>(ctx: TenantCtx, fn: (sql: Sql) => Promise<T>): Promise<T> {
+  if (!ctx.orgId) throw new Error("forTenant needs a company id.");
+  // A fresh client per call: Hyperdrive does the pooling for us, and the
+  // Workers runtime does not allow sharing a connection across requests.
+  // Loaded on first use, so code that never touches Neon (sign-in, and the
+  // sign-in tests in the Workers test runtime) never loads the driver.
+  const { Client } = (await import("pg")).default;
+  const client: PgClient = new Client({ connectionString: ctx.connectionString });
+  await client.connect();
+  try {
+    await client.query("BEGIN");
+    // $1 is a parameter: the company id is never pasted into the SQL text.
+    await client.query("SELECT set_config('app.tenant_id', $1, true)", [ctx.orgId]);
+    const sql: Sql = async (strings, ...values) => (await client.query(toQuery(strings, values))).rows;
+    const result = await fn(sql);
+    await client.query("COMMIT");
+    return result;
+  } catch (error) {
+    await client.query("ROLLBACK").catch(() => {});
+    throw error;
+  } finally {
+    await client.end().catch(() => {});
+  }
+}
+
+// Which database a company's TenantCtx points at (shared or its own) is
+// decided in ONE place: databaseFor() in src/tenant-router.ts.
