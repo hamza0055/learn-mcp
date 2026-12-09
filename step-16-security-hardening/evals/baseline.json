@@ -1,0 +1,5 @@
+{
+  "$comment": "The lowest scores the retrieval question set may reach (npm run eval:retrieval -- --check). top3 and abstention are fractions of evals/retrieval.json; products is find_products with hybrid search. CI checks the test embedder entry; the bge-m3 entry is checked on your machine with the real model. Raise a number when a change improves it; never lower one to make a change pass.",
+  "test-hash-v1": { "top3": 0.7, "abstention": 1, "products": 1 },
+  "@cf/baai/bge-m3": { "top3": 1, "abstention": 1, "products": 1 }
+}
