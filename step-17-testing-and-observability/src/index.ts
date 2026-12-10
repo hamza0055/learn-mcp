@@ -376,6 +376,15 @@ async function protectedMcp(request: Request, env: Env): Promise<Response> {
           message = undefined;
         }
         if (message && typeof message === "object" && !Array.isArray(message)) {
+          // A skill:// URI with "." or ".." segments is refused here, because
+          // the SDK parses it with new URL(), which quietly resolves
+          // ".../monthly-sales-review/../company-playbook/SKILL.md" to another
+          // skill. Found by the step 17 CI run (test/skills.test.ts).
+          const uri = (message as { params?: { uri?: unknown } }).params?.uri;
+          if (typeof uri === "string" && uri.startsWith("skill:") && /(^|\/)(\.|%2e){1,2}(\/|$)/i.test(uri.slice("skill:".length))) {
+            const id = (message as { id?: unknown }).id ?? null;
+            return Response.json({ jsonrpc: "2.0", id, error: { code: -32602, message: "Invalid skill URI: it must not contain '.' or '..' segments." } });
+          }
           const challenge = await scopeChallenge(message as Parameters<typeof scopeChallenge>[0], {
             token: "verified",
             clientId: String(claims.azp ?? ""),
