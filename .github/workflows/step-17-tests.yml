@@ -58,8 +58,15 @@ jobs:
       - run: npm ci
       - name: Architecture check (fails on any crossing in ARCHITECTURE.md)
         run: bash scripts/check-architecture.sh
+      # `wrangler types` reads the secret NAMES (BETTER_AUTH_SECRET,
+      # REQUEST_STATE_KEY) from .dev.vars to type Env. CI has no .dev.vars
+      # (it is git-ignored), so the typecheck borrows the committed example,
+      # which holds placeholders only, and removes it again afterwards.
       - name: Typecheck
-        run: npm run typecheck
+        run: |
+          cp .dev.vars.example .dev.vars
+          npm run typecheck
+          rm .dev.vars
       - name: The dedicated company's database (an enterprise tenant)
         run: node -e "const pg=require('pg');const c=new pg.Client({connectionString:process.env.DATABASE_URL});c.connect().then(()=>c.query('CREATE DATABASE stockroom_enterprise')).then(()=>c.end())"
       - name: Migrations on every tenant database (the same files as Neon)
