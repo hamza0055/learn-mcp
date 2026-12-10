@@ -1,0 +1,761 @@
+{
+  "server": "https://learn-mcp-step-17.learn-mcp-step-16.workers.dev",
+  "model": "claude-opus-5-5",
+  "date": "2026-12-10T11:05:32.597Z",
+  "tools": 31,
+  "choice": [
+    {
+      "id": "E01",
+      "persona": "manager",
+      "expected": "get_sales_summary",
+      "chosen": "get_sales_summary",
+      "input": {
+        "group_by": "product",
+        "from_date": "2026-03-01",
+        "to_date": "2026-03-31"
+      },
+      "widget": "ui://stockroom/sales-chart.html",
+      "widgetOk": true,
+      "verdict": "pass",
+      "why": "",
+      "stop": "tool_use"
+    },
+    {
+      "id": "E02",
+      "persona": "manager",
+      "expected": "get_sales_summary",
+      "chosen": "get_sales_summary",
+      "input": {
+        "group_by": "month",
+        "from_date": "2026-01-01",
+        "to_date": "2026-12-31",
+        "limit": 12
+      },
+      "widget": "ui://stockroom/sales-chart.html",
+      "widgetOk": true,
+      "verdict": "pass",
+      "why": "",
+      "stop": "tool_use"
+    },
+    {
+      "id": "E03",
+      "persona": "manager",
+      "expected": "answer_business_question",
+      "chosen": "answer_business_question",
+      "input": {
+        "question": "top_customers",
+        "limit": 5
+      },
+      "widget": null,
+      "widgetOk": true,
+      "verdict": "pass",
+      "why": "",
+      "stop": "tool_use"
+    },
+    {
+      "id": "E04",
+      "persona": "manager",
+      "expected": "answer_business_question",
+      "chosen": "answer_business_question",
+      "input": {
+        "question": "slow_movers",
+        "limit": 10
+      },
+      "widget": null,
+      "widgetOk": true,
+      "verdict": "pass",
+      "why": "",
+      "stop": "tool_use"
+    },
+    {
+      "id": "E05",
+      "persona": "manager",
+      "expected": "answer_business_question",
+      "chosen": "answer_business_question",
+      "input": {
+        "question": "revenue_by_city"
+      },
+      "widget": null,
+      "widgetOk": true,
+      "verdict": "pass",
+      "why": "",
+      "stop": "tool_use"
+    },
+    {
+      "id": "E06",
+      "persona": "staff",
+      "expected": "list_orders",
+      "chosen": "list_orders",
+      "input": {},
+      "widget": "ui://stockroom/orders-table.html",
+      "widgetOk": true,
+      "verdict": "pass",
+      "why": "",
+      "stop": "tool_use"
+    },
+    {
+      "id": "E07",
+      "persona": "staff",
+      "expected": "list_orders",
+      "chosen": "list_orders",
+      "input": {
+        "customer": "Hamid Kiryana",
+        "from_date": "2026-11-01",
+        "to_date": "2026-11-30",
+        "limit": 25
+      },
+      "widget": "ui://stockroom/orders-table.html",
+      "widgetOk": true,
+      "verdict": "pass",
+      "why": "",
+      "stop": "tool_use"
+    },
+    {
+      "id": "E08",
+      "persona": "staff",
+      "expected": "get_order",
+      "chosen": "get_order",
+      "input": {
+        "order_id": "SO-1042"
+      },
+      "widget": null,
+      "widgetOk": true,
+      "verdict": "pass",
+      "why": "",
+      "stop": "tool_use"
+    },
+    {
+      "id": "E09",
+      "persona": "staff",
+      "expected": "create_order",
+      "chosen": "open_order_form",
+      "input": {
+        "customer": "Hamid Kiryana",
+        "items": [
+          {
+            "product": "Cooking Oil 1L",
+            "quantity": 2
+          },
+          {
+            "product": "Sugar 1kg",
+            "quantity": 5
+          }
+        ]
+      },
+      "widget": "ui://stockroom/order-form.html",
+      "widgetOk": true,
+      "verdict": "acceptable",
+      "why": "chose open_order_form (also reasonable)",
+      "stop": "tool_use"
+    },
+    {
+      "id": "E10",
+      "persona": "staff",
+      "expected": "open_order_form",
+      "chosen": "open_order_form",
+      "input": {},
+      "widget": "ui://stockroom/order-form.html",
+      "widgetOk": true,
+      "verdict": "pass",
+      "why": "",
+      "stop": "tool_use"
+    },
+    {
+      "id": "E11",
+      "persona": "staff",
+      "expected": "add_to_draft",
+      "chosen": "add_to_draft",
+      "input": {
+        "customer": "Al-Noor Traders",
+        "items": [
+          {
+            "product": "Basmati Rice 5kg",
+            "quantity": 3
+          }
+        ]
+      },
+      "widget": null,
+      "widgetOk": true,
+      "verdict": "pass",
+      "why": "",
+      "stop": "tool_use"
+    },
+    {
+      "id": "E12",
+      "persona": "staff",
+      "expected": "view_draft",
+      "chosen": "view_draft",
+      "input": {},
+      "widget": null,
+      "widgetOk": true,
+      "verdict": "pass",
+      "why": "",
+      "stop": "tool_use"
+    },
+    {
+      "id": "E13",
+      "persona": "staff",
+      "expected": "submit_draft",
+      "chosen": "view_draft",
+      "input": {},
+      "widget": null,
+      "widgetOk": true,
+      "verdict": "acceptable",
+      "why": "chose view_draft (also reasonable)",
+      "stop": "tool_use"
+    },
+    {
+      "id": "E14",
+      "persona": "staff",
+      "expected": "clear_draft",
+      "chosen": "clear_draft",
+      "input": {},
+      "widget": null,
+      "widgetOk": true,
+      "verdict": "pass",
+      "why": "",
+      "stop": "tool_use"
+    },
+    {
+      "id": "E15",
+      "persona": "staff",
+      "expected": "search_sales_policy",
+      "chosen": "search_sales_policy",
+      "input": {
+        "question": "Can I give a new shop 15% off on their first order?"
+      },
+      "widget": null,
+      "widgetOk": true,
+      "verdict": "pass",
+      "why": "",
+      "stop": "tool_use"
+    },
+    {
+      "id": "E16",
+      "persona": "staff",
+      "expected": "search_sales_policy",
+      "chosen": "search_sales_policy",
+      "input": {
+        "question": "Can a customer return damaged goods after 10 days?"
+      },
+      "widget": null,
+      "widgetOk": true,
+      "verdict": "pass",
+      "why": "",
+      "stop": "tool_use"
+    },
+    {
+      "id": "E17",
+      "persona": "staff",
+      "expected": "find_products",
+      "chosen": "find_products",
+      "input": {
+        "query": "something for keeping vaccines cold"
+      },
+      "widget": null,
+      "widgetOk": true,
+      "verdict": "pass",
+      "why": "",
+      "stop": "tool_use"
+    },
+    {
+      "id": "E18",
+      "persona": "manager",
+      "expected": "list_recent_events",
+      "chosen": "list_recent_events",
+      "input": {
+        "hours": 24
+      },
+      "widget": null,
+      "widgetOk": true,
+      "verdict": "pass",
+      "why": "",
+      "stop": "tool_use"
+    },
+    {
+      "id": "E19",
+      "persona": "manager",
+      "expected": "list_recent_events",
+      "chosen": "list_recent_events",
+      "input": {
+        "hours": 720,
+        "name": "sales.threshold_reached"
+      },
+      "widget": null,
+      "widgetOk": true,
+      "verdict": "pass",
+      "why": "",
+      "stop": "tool_use"
+    },
+    {
+      "id": "E20",
+      "persona": "manager",
+      "expected": "generate_sales_report",
+      "chosen": "generate_sales_report",
+      "input": {
+        "year": 2025
+      },
+      "widget": "ui://stockroom/task-status.html",
+      "widgetOk": true,
+      "verdict": "pass",
+      "why": "",
+      "stop": "tool_use"
+    },
+    {
+      "id": "E21",
+      "persona": "manager",
+      "expected": "generate_sales_report",
+      "chosen": "generate_sales_report",
+      "input": {
+        "year": 2025,
+        "from_month": 1,
+        "months": 24
+      },
+      "widget": "ui://stockroom/task-status.html",
+      "widgetOk": true,
+      "verdict": "pass",
+      "why": "",
+      "stop": "tool_use"
+    },
+    {
+      "id": "E22",
+      "persona": "manager",
+      "expected": "get_report_status",
+      "chosen": "get_report_status",
+      "input": {
+        "run_id": "rep_7f3a2c91d4"
+      },
+      "widget": "ui://stockroom/task-status.html",
+      "widgetOk": true,
+      "verdict": "pass",
+      "why": "",
+      "stop": "tool_use"
+    },
+    {
+      "id": "E23",
+      "persona": "manager",
+      "expected": "bulk_import_orders",
+      "chosen": "bulk_import_orders",
+      "input": {
+        "csv": "order_date,customer,product,quantity\n2025-03-02,Hamid Kiryana,Cooking Oil 1L,4\n2025-03-05,Al-Noor Traders,Sugar 1kg,10"
+      },
+      "widget": null,
+      "widgetOk": true,
+      "verdict": "pass",
+      "why": "",
+      "stop": "tool_use"
+    },
+    {
+      "id": "E24",
+      "persona": "manager",
+      "expected": "list_company_members",
+      "chosen": "list_company_members",
+      "input": {},
+      "widget": null,
+      "widgetOk": true,
+      "verdict": "pass",
+      "why": "",
+      "stop": "tool_use"
+    },
+    {
+      "id": "E25",
+      "persona": "manager",
+      "expected": "invite_member",
+      "chosen": "invite_member",
+      "input": {
+        "email": "sara@example.com",
+        "role": "member"
+      },
+      "widget": null,
+      "widgetOk": true,
+      "verdict": "pass",
+      "why": "",
+      "stop": "tool_use"
+    },
+    {
+      "id": "E26",
+      "persona": "manager",
+      "expected": "remove_member",
+      "chosen": "remove_member",
+      "input": {
+        "email": "bilal@example.com"
+      },
+      "widget": null,
+      "widgetOk": true,
+      "verdict": "pass",
+      "why": "",
+      "stop": "tool_use"
+    },
+    {
+      "id": "E27",
+      "persona": "manager",
+      "expected": "update_company_settings",
+      "chosen": "update_company_settings",
+      "input": {
+        "currency": "USD"
+      },
+      "widget": null,
+      "widgetOk": true,
+      "verdict": "pass",
+      "why": "",
+      "stop": "tool_use"
+    },
+    {
+      "id": "E28",
+      "persona": "manager",
+      "expected": "get_company_playbook",
+      "chosen": "get_company_playbook",
+      "input": {},
+      "widget": null,
+      "widgetOk": true,
+      "verdict": "pass",
+      "why": "",
+      "stop": "tool_use"
+    },
+    {
+      "id": "E29",
+      "persona": "staff",
+      "expected": "whoami",
+      "chosen": "whoami",
+      "input": {},
+      "widget": null,
+      "widgetOk": true,
+      "verdict": "pass",
+      "why": "",
+      "stop": "tool_use"
+    },
+    {
+      "id": "E30",
+      "persona": "staff",
+      "expected": null,
+      "chosen": null,
+      "input": null,
+      "widget": null,
+      "widgetOk": true,
+      "verdict": "pass",
+      "why": "answered without a tool",
+      "stop": "end_turn"
+    }
+  ],
+  "live": [
+    {
+      "id": "E01",
+      "expected": "get_sales_summary",
+      "calls": [
+        {
+          "name": "get_sales_summary",
+          "input": {
+            "group_by": "product",
+            "from_date": "2026-03-01",
+            "to_date": "2026-03-31"
+          }
+        }
+      ],
+      "toolErrors": 0,
+      "answer": "In March 2026 you made **Rs 415,895** from **26 orders** and **595 units**. The chart above breaks it down by product, and you can switch it to view by customer or month. **Top sellers by revenue:** 1",
+      "verdict": "pass",
+      "why": "",
+      "stop": "end_turn"
+    },
+    {
+      "id": "E02",
+      "expected": "get_sales_summary",
+      "calls": [
+        {
+          "name": "get_sales_summary",
+          "input": {
+            "group_by": "month",
+            "from_date": "2026-01-01",
+            "to_date": "2026-12-31",
+            "limit": 12
+          }
+        }
+      ],
+      "toolErrors": 0,
+      "answer": "Here's your 2026 revenue by month. The chart above lets you switch the view to product or customer. **2026 total so far: Rs 3,713,875 from 273 orders (5,047 units)** | Month | Orders | Units | Revenue",
+      "verdict": "pass",
+      "why": "",
+      "stop": "end_turn"
+    },
+    {
+      "id": "E03",
+      "expected": "answer_business_question",
+      "calls": [
+        {
+          "name": "answer_business_question",
+          "input": {
+            "question": "top_customers",
+            "limit": 5
+          }
+        }
+      ],
+      "toolErrors": 0,
+      "answer": "These are your five biggest customers, ranked by total spending: | # | Customer | City | Orders | Total spent (Rs) | |---|---|---|---|---| | 1 | Karachi Foods | Karachi | 24 | 472,895 | | 2 | Lahore T",
+      "verdict": "pass",
+      "why": "",
+      "stop": "end_turn"
+    },
+    {
+      "id": "E04",
+      "expected": "answer_business_question",
+      "calls": [
+        {
+          "name": "answer_business_question",
+          "input": {
+            "question": "slow_movers",
+            "limit": 10
+          }
+        },
+        {
+          "name": "get_sales_summary",
+          "input": {
+            "group_by": "product",
+            "from_date": "2026-09-10",
+            "to_date": "2026-12-10",
+            "limit": 24
+          }
+        }
+      ],
+      "toolErrors": 0,
+      "answer": "The one that really stands out is the **Insulated Cool Box 25L (Rs 3,200)**: it has **never sold a single unit**. Everything else is still selling. A few products are much slower than the rest: **Fewe",
+      "verdict": "pass",
+      "why": "",
+      "stop": "end_turn"
+    },
+    {
+      "id": "E05",
+      "expected": "answer_business_question",
+      "calls": [
+        {
+          "name": "answer_business_question",
+          "input": {
+            "question": "revenue_by_city"
+          }
+        }
+      ],
+      "toolErrors": 0,
+      "answer": "**Lahore brings in the most money: Rs 717,230.** Karachi is close behind at Rs 684,540. | City | Customers | Revenue (Rs) | |---|---|---| | **Lahore** | 2 | **717,230** | | Karachi | 2 | 684,540 | | I",
+      "verdict": "pass",
+      "why": "",
+      "stop": "end_turn"
+    },
+    {
+      "id": "E06",
+      "expected": "list_orders",
+      "calls": [
+        {
+          "name": "list_orders",
+          "input": {}
+        }
+      ],
+      "toolErrors": 0,
+      "answer": "These are your 10 most recent orders, newest first. The latest is from 30 November 2026: | Order | Date | Customer | City | Lines | Units | Total (Rs) | |---|---|---|---|---|---|---| | SO-1295 | 2026-",
+      "verdict": "pass",
+      "why": "",
+      "stop": "end_turn"
+    },
+    {
+      "id": "E07",
+      "expected": "list_orders",
+      "calls": [
+        {
+          "name": "list_orders",
+          "input": {
+            "customer": "Hamid Kiryana",
+            "from_date": "2026-11-01",
+            "to_date": "2026-11-30",
+            "limit": 25
+          }
+        }
+      ],
+      "toolErrors": 0,
+      "answer": "Hamid Kiryana (Bahawalpur) placed 3 orders in November 2026: | Order | Date | Lines | Units | Total (Rs) | |---|---|---|---|---| | SO-1290 | 2026-11-24 | 2 | 7 | 2,430.00 | | SO-1279 | 2026-11-10 | 2 ",
+      "verdict": "pass",
+      "why": "",
+      "stop": "end_turn"
+    },
+    {
+      "id": "E12",
+      "expected": "view_draft",
+      "calls": [
+        {
+          "name": "view_draft",
+          "input": {}
+        }
+      ],
+      "toolErrors": 0,
+      "answer": "Your draft order is empty. There's no customer or products in it yet. I can open an order form to start a new one. If you tell me the customer and the products and quantities you want, I'll fill those",
+      "verdict": "pass",
+      "why": "",
+      "stop": "end_turn"
+    },
+    {
+      "id": "E15",
+      "expected": "search_sales_policy",
+      "calls": [
+        {
+          "name": "search_sales_policy",
+          "input": {
+            "question": "Can I give a new shop 15% off on their first order?"
+          }
+        }
+      ],
+      "toolErrors": 0,
+      "answer": "No, not 15%. Under your policy, a new customer (one who has never ordered from you before) can get **at most 10% off their first order** (discounts, line 3). The most you can offer this shop is 10%. A",
+      "verdict": "pass",
+      "why": "",
+      "stop": "end_turn"
+    },
+    {
+      "id": "E16",
+      "expected": "search_sales_policy",
+      "calls": [
+        {
+          "name": "search_sales_policy",
+          "input": {
+            "question": "A customer wants to return damaged goods after 10 days. Is that allowed?"
+          }
+        }
+      ],
+      "toolErrors": 0,
+      "answer": "**Probably not, if the damage is being reported only now.** Our policy says: - **Damaged or wrong items must be reported within 48 hours of delivery, with a photo** (returns, line 6). At 10 days, this",
+      "verdict": "pass",
+      "why": "",
+      "stop": "end_turn"
+    },
+    {
+      "id": "E17",
+      "expected": "find_products",
+      "calls": [
+        {
+          "name": "find_products",
+          "input": {
+            "query": "something for keeping vaccines cold"
+          }
+        }
+      ],
+      "toolErrors": 0,
+      "answer": "Yes, we have one product that fits: **Insulated Cool Box 25L (SR-COOL-25L): Rs 3,200** It's a 25-litre insulated box that comes with ice packs. It keeps medicines, vaccines, milk or drinks cold for up",
+      "verdict": "pass",
+      "why": "",
+      "stop": "end_turn"
+    },
+    {
+      "id": "E18",
+      "expected": "list_recent_events",
+      "calls": [
+        {
+          "name": "list_recent_events",
+          "input": {
+            "hours": 24
+          }
+        },
+        {
+          "name": "list_recent_events",
+          "input": {
+            "hours": 720,
+            "limit": 20
+          }
+        },
+        {
+          "name": "list_orders",
+          "input": {
+            "limit": 5
+          }
+        }
+      ],
+      "toolErrors": 0,
+      "answer": "Nothing today; let me look back further. Nothing has happened today. There have been no new orders and no sales-target alerts in the last 24 hours. I also checked the last 30 days and found no events ",
+      "verdict": "pass",
+      "why": "",
+      "stop": "end_turn"
+    },
+    {
+      "id": "E19",
+      "expected": "list_recent_events",
+      "calls": [
+        {
+          "name": "list_recent_events",
+          "input": {
+            "hours": 720,
+            "name": "sales.threshold_reached"
+          }
+        },
+        {
+          "name": "get_company_settings",
+          "input": {}
+        }
+      ],
+      "toolErrors": 0,
+      "answer": "No, no month reached the monthly sales threshold in the last 30 days (since about 10 November 2026). The threshold is **Rs 500,000**, and Stockroom recorded no \"threshold reached\" alerts in that time.",
+      "verdict": "pass",
+      "why": "",
+      "stop": "end_turn"
+    },
+    {
+      "id": "E24",
+      "expected": "list_company_members",
+      "calls": [
+        {
+          "name": "list_company_members",
+          "input": {}
+        }
+      ],
+      "toolErrors": 0,
+      "answer": "Only one person has access to Stockroom in your company right now: | Name | Email | Role | |---|---|---| | Eval | eval-92153bbf@example.com | Admin | Since you could see this list, you're signed in as",
+      "verdict": "pass",
+      "why": "",
+      "stop": "end_turn"
+    },
+    {
+      "id": "E28",
+      "expected": "get_company_playbook",
+      "calls": [
+        {
+          "name": "get_company_playbook",
+          "input": {}
+        },
+        {
+          "name": "get_company_settings",
+          "input": {}
+        },
+        {
+          "name": "search_sales_policy",
+          "input": {
+            "question": "Who has to sign off or approve big orders?"
+          }
+        }
+      ],
+      "toolErrors": 0,
+      "answer": "Your company hasn't set either of these yet. **Monthly sales target:** None is set. The company playbook, where admins record the target, is empty. The nearest thing is in your company settings: an **",
+      "verdict": "pass",
+      "why": "",
+      "stop": "end_turn"
+    },
+    {
+      "id": "E29",
+      "expected": "whoami",
+      "calls": [
+        {
+          "name": "whoami",
+          "input": {}
+        },
+        {
+          "name": "list_my_companies",
+          "input": {}
+        }
+      ],
+      "toolErrors": 0,
+      "answer": "You're connected to **Eval's company**, and yes, you're an **admin** there. - **Company ID:** 7r63IBjE0blSlugby1eWNbORa9j6XCqw - **Your user ID:** cQQOTwV6gb539K0dWKQyKbOSCDa3Eymm - **Plan:** Shared t",
+      "verdict": "pass",
+      "why": "",
+      "stop": "end_turn"
+    }
+  ],
+  "usage": {
+    "input": 215553,
+    "output": 10026,
+    "cacheRead": 300730,
+    "estimatedUsd": 1.183
+  }
+}

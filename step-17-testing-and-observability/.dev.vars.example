@@ -1,0 +1,26 @@
+# Copy this file to .dev.vars for local development (wrangler dev, tests, scripts).
+# .dev.vars is git-ignored, never commit real values.
+# Make a random secret with:  node -e "console.log(crypto.randomBytes(32).toString('base64'))"
+BETTER_AUTH_SECRET=replace-with-a-random-secret
+BETTER_AUTH_URL=http://localhost:8788
+# Step 16: the HMAC key that seals confirmations (requestState and the
+# two-call confirmation_token). At least 32 bytes; make it the same way as
+# BETTER_AUTH_SECRET. On the live Worker: npx wrangler secret put REQUEST_STATE_KEY
+REQUEST_STATE_KEY=replace-with-another-random-secret-of-32-bytes-or-more
+# OWNER role on the Neon "step-17-dev" branch (Neon console -> Connect, role neondb_owner).
+# Used only on your machine by npm run migrate / seed / connector-role and the data matrix.
+DATABASE_URL=postgresql://neondb_owner:password@ep-example.ap-southeast-1.aws.neon.tech/neondb?sslmode=verify-full
+# mcp_connector role on the same dev branch. Written for you by: npm run connector-role -- --dev-vars
+# Used by the data matrix and, locally, in place of Hyperdrive:
+#   $env:CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE = <this value>; npm run dev
+CONNECTOR_DATABASE_URL=postgresql://mcp_connector:password@ep-example.ap-southeast-1.aws.neon.tech/neondb?sslmode=verify-full
+# The live Worker has NO database password at all: it reaches the step-17 branch
+# through its Hyperdrive bindings (wrangler.jsonc), which hold the connector login.
+# Step 07: the dedicated database (stockroom_enterprise) is on the same branch,
+# so the scripts and tests reach it with these same strings, only the database
+# name swapped (see db/tenant-databases.json). No extra variable is needed.
+# Step 08: npm run embed / eval:retrieval call bge-m3 through your `wrangler login`.
+# To use an API token instead, put these two lines in .workers-ai.local
+# (git-ignored), NOT here and NOT as CLOUDFLARE_API_TOKEN (Wrangler would use it for deploys):
+#   WORKERS_AI_API_TOKEN=<token with Workers AI: Read>
+#   CLOUDFLARE_ACCOUNT_ID=<your account id>

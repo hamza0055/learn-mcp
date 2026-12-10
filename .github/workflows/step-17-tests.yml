@@ -1,0 +1,72 @@
+# Step 17: on EVERY push (and pull request inside this fork), run the step 17
+# server's checks:
+#   1. the architecture check (scripts/check-architecture.sh, ARCHITECTURE.md)
+#   2. the typecheck
+#   3. the Worker tests in the Workers runtime (Cloudflare's Vitest plugin):
+#      sign-in, MCP over /mcp, tools, widgets, Durable Objects, queues,
+#      the Workflow, tasks, events, security, observability, the eval set
+#   4. the cross-tenant suite and every database test against a real
+#      Postgres with row-level security (vitest.matrix.config.ts)
+#
+# No Cloudflare login, no Neon and no secrets: a throwaway Postgres with
+# pgvector runs beside the job (both tenant databases: neondb, the shared
+# one, and stockroom_enterprise, the dedicated one), and the deterministic
+# test embedder stands in for Workers AI. The Claude API evals are NOT run
+# here (they cost money per run): run them by hand with npm run evals.
+name: step-17 tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: step-17-testing-and-observability
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: neondb
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      # Throwaway CI database only: these are not real credentials.
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/neondb?sslmode=disable
+      CONNECTOR_DATABASE_URL: postgresql://mcp_connector:ci-only@localhost:5432/neondb?sslmode=disable
+      # The Worker tests reach "Hyperdrive" straight at the CI database.
+      CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE: postgresql://mcp_connector:ci-only@localhost:5432/neondb?sslmode=disable
+      CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE_ENTERPRISE: postgresql://mcp_connector:ci-only@localhost:5432/stockroom_enterprise?sslmode=disable
+      NODE_NO_WARNINGS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-17-testing-and-observability/package-lock.json
+      - run: npm ci
+      - name: Architecture check (fails on any crossing in ARCHITECTURE.md)
+        run: bash scripts/check-architecture.sh
+      - name: Typecheck
+        run: npm run typecheck
+      - name: The dedicated company's database (an enterprise tenant)
+        run: node -e "const pg=require('pg');const c=new pg.Client({connectionString:process.env.DATABASE_URL});c.connect().then(()=>c.query('CREATE DATABASE stockroom_enterprise')).then(()=>c.end())"
+      - name: Migrations on every tenant database (the same files as Neon)
+        run: npm run migrate:all
+      - name: Let the connector role log in (row-level security applies to it)
+        run: node -e "const pg=require('pg');const c=new pg.Client({connectionString:process.env.DATABASE_URL});c.connect().then(()=>c.query(\"ALTER ROLE mcp_connector WITH LOGIN PASSWORD 'ci-only'\")).then(()=>c.end())"
+      - name: Worker tests in the Workers runtime
+        run: npx vitest run
+      - name: Cross-tenant suite and database tests (real Postgres, row-level security)
+        run: npx vitest run -c vitest.matrix.config.ts
