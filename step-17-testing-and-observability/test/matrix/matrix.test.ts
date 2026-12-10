@@ -280,7 +280,12 @@ describe("the database's own settings", () => {
     const r = await owner.query(
       "SELECT t, has_table_privilege('mcp_connector', 'public.' || t, 'TRUNCATE') AS connector, has_table_privilege(current_user, 'public.' || t, 'TRUNCATE') AS owner FROM unnest($1::text[]) t",
       [BUSINESS_TABLES]);
-    for (const row of r.rows) expect(row, row.t).toMatchObject({ connector: false, owner: false });
+    // A superuser ignores privileges, so the owner half only means something
+    // where the owner is not one: on Neon (neondb_owner). CI's throwaway
+    // Postgres connects as the superuser "postgres", so there only the
+    // connector is checked here; the TRUNCATE below is still refused.
+    const ownerIsSuper = (await owner.query("SELECT rolsuper FROM pg_roles WHERE rolname = current_user")).rows[0].rolsuper === true;
+    for (const row of r.rows) expect(row, row.t).toMatchObject(ownerIsSuper ? { connector: false } : { connector: false, owner: false });
     await owner.query("BEGIN");
     await expect(owner.query("TRUNCATE orders CASCADE")).rejects.toThrow(/permission denied|not allowed/);
     await owner.query("ROLLBACK");

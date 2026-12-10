@@ -50,7 +50,11 @@ describe("R8: no secret is in a file that would be committed", () => {
     expect(names).not.toContain(".dev.vars.production");
   });
 
-  it("none of OUR real secret values appears in any committed file", () => {
+  // Needs the real secrets from the git-ignored .dev.vars, so it runs on my
+  // machine. CI has no .dev.vars (and no real secrets at all), so it skips
+  // there; the other checks in this file still run in CI.
+  const haveRealSecrets = setting("BETTER_AUTH_SECRET", { required: false }) !== undefined;
+  it.skipIf(!haveRealSecrets)("none of OUR real secret values appears in any committed file", () => {
     // The real values, read from the git-ignored files (never printed).
     const secrets = ["BETTER_AUTH_SECRET", "REQUEST_STATE_KEY"].map((k) => setting(k)).filter((v): v is string => typeof v === "string" && v.length >= 16);
     for (const url of [setting("DATABASE_URL"), setting("CONNECTOR_DATABASE_URL")]) {
