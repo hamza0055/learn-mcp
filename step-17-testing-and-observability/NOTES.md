@@ -23,7 +23,7 @@ On 10 December 2026, on my machine:
 - Worker tests (`npx vitest run`): **101 of 101 pass** in 13 files (95 from step 16 plus 6 new).
 - Postgres tests (`vitest.matrix.config.ts` against `step-17-dev`): **225 pass**. One file failed first: the secrets guard found a fake `postgres://` string in my own new test, so I changed the string. That is the guard doing its job.
 - Typecheck and the architecture check pass.
-- CI runs on GitHub Actions on every push. The first three runs failed, and each failure taught me something:
+- CI runs on GitHub Actions on every push. The first three runs failed and run #4 passed. Each failure taught me something:
   1. **Typecheck:** `wrangler types` reads the secret names from `.dev.vars`, which is git-ignored, so CI had no `BETTER_AUTH_SECRET` or `REQUEST_STATE_KEY` on `Env`. CI now borrows `.dev.vars.example` (placeholders only) for the typecheck.
   2. **A real bug:** `test/skills.test.ts` asked for `skill://stockroom/monthly-sales-review/../company-playbook/SKILL.md` and got the company playbook back. The SDK parses skill URIs with `new URL()`, which resolves `..` to another skill. It could only reach the caller's own company's skills, so nothing leaked across tenants, but a URI should never escape its skill. The server now refuses any skill URI with `.` or `..` segments before the SDK sees it (`src/index.ts`). The test passed on my machine but failed in CI, which is exactly why CI matters.
   3. **Two database tests assumed my machine.** The secrets test reads the real secrets from `.dev.vars` to check none is committed; CI has no real secrets, so that one test now skips there (the other secret checks still run). The TRUNCATE test expected the owner role to lack TRUNCATE, which is true on Neon (`neondb_owner`) but not for CI's superuser `postgres`, who ignores privileges; there it now checks only the connector. The trigger that refuses TRUNCATE for everyone is still tested in both places.
@@ -90,7 +90,7 @@ Then I undid the edit, checked the file was the same as step 16's again, and the
 - `claude.png` (plus `claude-chart-2.png`, `claude-chart-3.png`): prompt 1 in claude.ai, the sales chart from `get_sales_summary`.
 - `chatgpt.png` (plus `chatgpt-2.png` to `chatgpt-4.png`): prompt 1 in ChatGPT.
 - `trace.jpg`, `logs.jpg`, `metrics.jpg`: as above.
-- To add after pushing: the passing CI run on GitHub Actions.
+- `ci.jpg`: the passing CI run on GitHub Actions (run #4, 10 December 2026): architecture check, typecheck, Worker tests, cross-tenant and database tests, all green.
 
 ## Practice questions and reflection
 
