@@ -1,0 +1,189 @@
+# Step 18: the release pipeline for the step 18 server.
+#
+#   every push / pull request  ->  1. test           (the step 17 checks: architecture, typecheck,
+#                                                      Worker tests, cross-tenant + database suite)
+#   push to main only          ->  2. staging        (cf build --mode staging, cf deploy --prebuilt)
+#                              ->  3. staging-gate   (cross-tenant suite against STAGING,
+#                                                      then the Claude API evals against STAGING;
+#                                                      a drop below evals/release-gate.json blocks)
+#                              ->  4. production     (waits for a person to APPROVE in GitHub:
+#                                                      environment "production" has a required
+#                                                      reviewer; then cf build --mode production,
+#                                                      cf deploy --prebuilt, and a smoke check)
+#
+# Build once per mode, deploy exactly that build (--prebuilt). Staging and
+# production are separate Workers with separate D1, KV, queues, Workflow,
+# Hyperdrive (separate Neon branches) and secrets: see cloudflare.config.ts.
+#
+# Repository secrets (Settings -> Secrets and variables -> Actions). None is
+# ever printed, and the test job uses none of them:
+#   CLOUDFLARE_API_TOKEN   a token for the third Cloudflare account only (Workers
+#                          deploy, D1, KV, Queues, Workflows, Hyperdrive read, Workers AI)
+#   STAGING_DATABASE_URL   the OWNER string of Neon learn-mcp-3 / step-18-staging,
+#                          used only to load demo data into the throwaway test companies
+#   ANTHROPIC_API_KEY      a key in a workspace used only for these evals
+name: step-18 release
+
+on:
+  push:
+    paths:
+      - "step-18-deploy-and-test/**"
+      - ".github/workflows/step-18-release.yml"
+  pull_request:
+    paths:
+      - "step-18-deploy-and-test/**"
+      - ".github/workflows/step-18-release.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Never two releases at once: a second push waits for the first to finish.
+concurrency:
+  group: step-18-release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CF_SEND_TELEMETRY: "false"
+  NODE_NO_WARNINGS: "1"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: step-18-deploy-and-test
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: neondb
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      # Throwaway CI database only: these are not real credentials.
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/neondb?sslmode=disable
+      CONNECTOR_DATABASE_URL: postgresql://mcp_connector:ci-only@localhost:5432/neondb?sslmode=disable
+      CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE: postgresql://mcp_connector:ci-only@localhost:5432/neondb?sslmode=disable
+      CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE_ENTERPRISE: postgresql://mcp_connector:ci-only@localhost:5432/stockroom_enterprise?sslmode=disable
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-18-deploy-and-test/package-lock.json
+      - run: npm ci
+      - name: Architecture check
+        run: bash scripts/check-architecture.sh
+      # cf workers types reads the secret NAMES from cloudflare.config.ts
+      # (bindings.secret()), so no .dev.vars is needed any more.
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Both modes build (cf build)
+        run: npx cf build --mode staging && npx cf build --mode production
+      - name: The dedicated company's database (an enterprise tenant)
+        run: node -e "const pg=require('pg');const c=new pg.Client({connectionString:process.env.DATABASE_URL});c.connect().then(()=>c.query('CREATE DATABASE stockroom_enterprise')).then(()=>c.end())"
+      - name: Migrations on every tenant database
+        run: npm run migrate:all
+      - name: Let the connector role log in (row-level security applies to it)
+        run: node -e "const pg=require('pg');const c=new pg.Client({connectionString:process.env.DATABASE_URL});c.connect().then(()=>c.query(\"ALTER ROLE mcp_connector WITH LOGIN PASSWORD 'ci-only'\")).then(()=>c.end())"
+      - name: Worker tests in the Workers runtime
+        run: npx vitest run
+      - name: Cross-tenant suite and database tests (real Postgres, row-level security)
+        run: npx vitest run -c vitest.matrix.config.ts
+
+  staging:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: staging
+      url: https://learn-mcp-step-18-staging.learn-mcp-step-16.workers.dev/mcp
+    defaults:
+      run:
+        working-directory: step-18-deploy-and-test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-18-deploy-and-test/package-lock.json
+      - run: npm ci
+      - name: Build for staging (once)
+        run: npm run build:staging
+      - name: Deploy that build to staging
+        run: npx cf deploy --prebuilt --mode staging --message "CI ${{ github.sha }}"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+
+  staging-gate:
+    needs: staging
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: step-18-deploy-and-test
+    env:
+      STAGING_URL: https://learn-mcp-step-18-staging.learn-mcp-step-16.workers.dev
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-18-deploy-and-test/package-lock.json
+      - run: npm ci
+      - name: Cross-tenant suite against staging (blocks on any leak)
+        run: node scripts/cross-tenant-live.mjs "$STAGING_URL"
+        env:
+          DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+      - name: Claude API evals against staging (blocks if the pass rate drops)
+        run: node scripts/evals.mjs "$STAGING_URL" --seed --gate
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+          # embed.mjs reaches Workers AI (bge-m3) through Wrangler with this token.
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      - name: Keep the eval report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: staging-evals
+          path: step-18-deploy-and-test/evals/results/
+          if-no-files-found: ignore
+
+  production:
+    needs: staging-gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # The MANUAL APPROVAL: environment "production" (Settings -> Environments)
+    # has a required reviewer, so this job waits until a person approves it.
+    environment:
+      name: production
+      url: https://learn-mcp-step-18.learn-mcp-step-16.workers.dev/mcp
+    defaults:
+      run:
+        working-directory: step-18-deploy-and-test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-18-deploy-and-test/package-lock.json
+      - run: npm ci
+      - name: Build for production (once)
+        run: npm run build:production
+      - name: Deploy that build to production
+        run: npx cf deploy --prebuilt --mode production --message "CI ${{ github.sha }}"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      - name: Smoke check (the server answers MCP with a fresh sign-up)
+        run: node scripts/smoke.mjs https://learn-mcp-step-18.learn-mcp-step-16.workers.dev
