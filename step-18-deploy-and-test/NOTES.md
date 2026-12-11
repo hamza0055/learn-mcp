@@ -61,11 +61,23 @@ So a company, a user, a token or a sealed confirmation made on staging is worthl
 
 Repository secrets: `CLOUDFLARE_API_TOKEN` (account 3 only), `STAGING_DATABASE_URL` (only to load demo data into the throwaway test companies), `ANTHROPIC_API_KEY` (a key used only for these evals).
 
-CI_RESULTS
+**First run (11 Dec 2026, run 48779887774): passed end to end on the first try.** test, staging and staging-gate (cross-tenant suite against the live staging Worker, then the evals gate) all green; production waited for my approval, then built, deployed and passed its smoke check (a fresh sign-up answering MCP). Screenshot: `ci.png`.
 
 ## Cross-client test plan results
 
-CLIENT_RESULTS
+On 11 Dec 2026, on **production**, with two fresh sign-ups (two separate companies), each loaded with the demo data:
+
+| Check | claude.ai (company A) | ChatGPT, Plugins (company B) |
+| --- | --- | --- |
+| `whoami` after a new sign-up | ✓ | ✓ |
+| Latest orders (orders table widget) | ✓ | ✓ widget, 10 newest, Load more |
+| Revenue by month 2026 (sales chart widget) | ✓ Rs 3,713,875, 273 orders | ✓ same numbers |
+| Order form widget | ✓ customer and product pickers | not run |
+| Returns policy for damaged stock | ✓ cites returns, line 6 | ✓ cites returns, line 6 |
+| Book an order | ✓ SO-1296 created (Rs 1,380) | not run |
+| **Isolation:** B asks for A's order SO-1296 | | ✓ "couldn't find order SO-1296" |
+
+Claude Desktop uses the same claude.ai connector; I did not run it separately this time. The full checklist for all 31 tools is in [TEST-PLAN.md](TEST-PLAN.md).
 
 ## Tenant isolation
 
@@ -74,12 +86,16 @@ CLIENT_RESULTS
 
 ## Screenshots
 
-SCREENSHOTS
+- `claude.png`: the sales chart widget in claude.ai on production
+- `claude-order-form.png`: the order form widget in claude.ai
+- `chatgpt.png`: the orders table widget in ChatGPT on production
+- `chatgpt-isolation.png`: ChatGPT (company B) can't find company A's order SO-1296
+- `ci.png`: the release pipeline, all four jobs green
 
 ## Project defence video (milestone)
 
-DEFENCE_VIDEO_LINK
+_To be added: the recorded project defence (milestone)._
 
 ## Practice questions and reflection
 
-PRACTICE_AND_REFLECTION
+_To be added at the end of the bootcamp._
