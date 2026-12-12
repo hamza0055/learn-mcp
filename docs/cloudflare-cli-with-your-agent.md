@@ -2,7 +2,7 @@
 
 In this bootcamp you don't type Cloudflare commands. Claude does. You ask for what you want in a step's thread, read the command Claude proposes, approve it, and ask Claude to explain what happened. That is how an FDE works with a coding agent, and it is how you learn the commands: by asking about each one, not by memorizing it.
 
-The Cloudflare CLI is `cf` 1.0, Cloudflare's recommended command-line tool since 8 December 2026 ([announcement](https://developers.cloudflare.com/changelog/post/2026-12-08-general-availability/)). Each step installs it as a development package, so Claude runs it as `npx cf ...` from the step folder, or through the step's npm scripts (`npm run dev`, `npm run deploy`). A few jobs still use Wrangler, Cloudflare's older tool, such as exporting a D1 database. The same rule applies to those.
+The Cloudflare CLI is `cf` 1.0, Cloudflare's recommended command-line tool since 8 December 2026 ([announcement](https://developers.cloudflare.com/changelog/post/2026-12-08-general-availability/)). Each step installs it as a development package, so Claude runs it as `npx cf ...` from the step folder, or through the step's npm scripts (`npm run dev`, `npm run deploy`). A few jobs still use Wrangler, Cloudflare's older tool, such as exporting a D1 database. The same rule applies to those. Wrangler signs in separately from `cf`, so the first time one of those jobs comes up, Claude runs `npx wrangler login` and you approve it in your browser.
 
 ## What `cf` is: more than a wrapper around Cloudflare's API
 
@@ -25,13 +25,22 @@ Once `npm install` has run, building, type generation, tests, `npx cf dev` and t
 - **Claude and ChatGPT as clients.** They connect from their own clouds, so they can't reach `localhost`; they need a deployed URL.
 - **Your coding agent.** Claude Code, Codex and OpenCode need the internet to reach their model.
 
+### Build with a CLI, deliver with MCP
+
+MCP is designed for agents, so why does your coding agent use a CLI? Because it depends on where the agent runs.
+
+- **A coding agent with a terminal** (Claude Code, Codex, OpenCode) is often better off with a CLI. Models have seen a huge amount of shell use, a CLI costs no context until the agent asks for a command (an MCP server's tool descriptions are sent before any work starts), and only a CLI can build and run the project on your computer.
+- **An agent without a terminal** (Claude or ChatGPT in the browser or app, and your client's users) can act only through tools, so it needs an MCP server: typed tools, OAuth sign-in, per-tool permissions and limits per company.
+
+So your agent uses `cf` to build and ship, and Stockroom's users, in Claude and ChatGPT, use the MCP server you build. Cloudflare offers both for the same reason: `cf` for coding agents, and an MCP server for agents without a terminal, which covers more than 2,500 API endpoints with two tools, search and execute, in about 1,000 tokens, by [Cloudflare's own count](https://blog.cloudflare.com/code-mode-mcp/). The book makes the same point in [17.5 When is a connector worth writing?](https://agentfactory.panaversity.org/building-ai-workers/connectors-and-mcp/built-in-custom-skill-or-connector/).
+
 ### `cf` or the Cloudflare MCP server?
 
 Cloudflare also has an MCP server that connects an agent to your Cloudflare account. It is only the first of `cf`'s three jobs: an API wrapper that reaches your account in the cloud. It can't build your project or run it on your computer. So use `cf` for building and shipping; the MCP server is an optional extra window into the account, for questions such as "what's in my KV namespaces". If you add it, two cautions: the command rules below match shell commands, so they don't cover its tools and you would need separate rules for them, and its sign-in usually reaches your whole account, so keep it off in this program unless you need it.
 
 ## Installing it
 
-You don't install `cf` on your computer yourself. Cloudflare lets a project list it as a development package, and projects created with `cf init` already do ([get started](https://developers.cloudflare.com/cf/get-started/)). So each step has `cf` in its `package.json`, and `npm install` brings it, together with Vite and Cloudflare's Vite plugin, which `cf` builds with. Expect about 280 MB in each step's `node_modules`, more than half of it the local Workers runtime (`workerd`), so install while you have a good connection. That way every learner, and every step, uses the version the lockfile pins. `cf` needs the current Node.js LTS (this bootcamp uses Node 24); Cloudflare doesn't support Bun for it. Check it with:
+You don't install `cf` on your computer yourself. Cloudflare lets a project list it as a development package, and projects created with `cf init` already do ([get started](https://developers.cloudflare.com/cf/get-started/)). So each step has `cf` in its `package.json`, and `npm install` brings it, together with Vite and Cloudflare's Vite plugin, which `cf` builds with in a project made by `cf init`. A plain Worker converted from Wrangler with `cf migrate` keeps Wrangler's bundler, and Wrangler itself, until you move it to the Vite plugin ([how migration works](https://developers.cloudflare.com/cf/wrangler/#how-migration-works)). Expect about 280 MB in each step's `node_modules`, more than half of it the local Workers runtime (`workerd`), so install while you have a good connection. That way every learner, and every step, uses the version the lockfile pins. `cf` needs the current Node.js LTS (this bootcamp uses Node 24); Cloudflare doesn't support Bun for it. Check it with:
 
 ```text
 Run npx cf --version in this step's folder and tell me which version is installed and where it came from (this step's package.json, or somewhere else). If it isn't installed, tell me why before you install anything.
