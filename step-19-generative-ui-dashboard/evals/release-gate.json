@@ -1,0 +1,9 @@
+{
+  "$comment": "Step 18 release gate: npm run evals -- --seed --gate fails if a part's pass rate (pass + acceptable) falls below minPassRate. Numbers come from step 17's last runs (choice 30/30 pass or acceptable, live 16/16). choice allows two prompts of model variance (28/30 = 0.933); live allows none. Raise a number when a change improves it; never lower one to let a release through.",
+  "choice": {
+    "minPassRate": 0.93
+  },
+  "live": {
+    "minPassRate": 1
+  }
+}

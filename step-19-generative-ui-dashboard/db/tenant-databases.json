@@ -1,0 +1,7 @@
+{
+  "$comment": "Every tenant database this server uses. 'shared' is the default database of the branch (neondb). Each dedicated company gets one entry: its own Neon database and the Hyperdrive binding (in cloudflare.config.ts) that reaches it. npm run migrate:all and npm run connector-role read this list. No passwords here.",
+  "databases": [
+    { "name": "shared", "database": "neondb", "binding": "HYPERDRIVE", "hyperdrive": "learn-mcp-step-19" },
+    { "name": "enterprise", "database": "stockroom_enterprise", "binding": "HYPERDRIVE_ENTERPRISE", "hyperdrive": "learn-mcp-step-19-enterprise" }
+  ]
+}
