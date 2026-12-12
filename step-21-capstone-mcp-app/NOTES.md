@@ -81,6 +81,7 @@ The boundaries the code must stay inside are in [ARCHITECTURE.md](ARCHITECTURE.m
 - **Node against the Neon dev branch: 35 passed**: two companies with identical SKUs, suppliers and PO numbers never see or change each other; raw SQL as `mcp_connector` can't see, insert, update or delete the other's rows, and with no company set sees nothing; the ledger can't be updated, deleted or truncated; stock never below zero (10 simultaneous sales with 5 on the shelf: exactly 5 pass); unique PO numbers under concurrency; approve/receive/cancel rules; the Workflow (auto-approve → received, no decision → 3 reminders → expired, approver demoted or removed → never sent, delivery never comes → overdue, cancelled while waiting); supplier-terms injection through a real MCP client; cancel confirmation through a real MCP client.
 - **Live, against staging:** `scripts/cross-tenant-live.mjs`: **16/16 PASS** (12 Dec 2026). Smoke check on production and staging after every deploy (last: 0.21.1): **6/6 PASS**. The Workflow sent a small order to "sent" on its own, with an expected delivery date.
 - `bash scripts/check-architecture.sh`: R1 to R9 pass.
+- **CI/CD, end to end on GitHub** ([run 3](https://github.com/hamza0055/learn-mcp/actions/runs/48997262718), 12 Dec 2026): test → staging deploy → staging gate (smoke, live cross-tenant suite, evals skipped without a key) → **my approval** → production deploy → smoke: all green. The first two runs failed and taught me two things: a `pg` socket-close message after the tests (ignored by its exact message only), and a release gate must not depend on an API key with no credit (step 21 now has its own optional key).
 
 ## Tenant isolation
 
@@ -174,7 +175,7 @@ Small Pakistani shops and distributors run their stock from a register, WhatsApp
 
 ## Client
 
-See [CLIENT.md](CLIENT.md): discovery notes, the proposal, the price with costs, demo feedback and five acceptance tests in the client's own words. *(Hamza: to be filled after the client interview and demo.)*
+See [CLIENT.md](CLIENT.md): discovery notes, the proposal, the price with costs, demo feedback and five acceptance tests drawn from the client's own problems. The client is Kainat Confectionery, Karachi: stock in a paper register that didn't match the shelf, the manager orders and the owner approves big orders. The demo feedback is in their words: "aik prompt pe jo cheez pata karni hoti hai woh aa jaati hai."
 
 ## Videos
 
