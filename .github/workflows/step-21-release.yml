@@ -6,7 +6,7 @@
 #   push to main only          ->  2. staging        (cf build --mode staging, cf deploy --prebuilt)
 #                              ->  3. staging-gate   (live cross-tenant suite + smoke check against
 #                                                      STAGING; the Claude API evals run too when an
-#                                                      ANTHROPIC_API_KEY secret is set)
+#                                                      STEP21_ANTHROPIC_API_KEY secret is set)
 #                              ->  4. production     (waits for a person to APPROVE in GitHub:
 #                                                      environment "production" has a required
 #                                                      reviewer; then build, deploy --prebuilt, smoke)
@@ -18,7 +18,10 @@
 #   CLOUDFLARE_API_TOKEN          a token for the third Cloudflare account only
 #   STEP21_STAGING_DATABASE_URL   the OWNER string of Neon stockroom-inventory / staging,
 #                                 used only to load sample data into throwaway test companies
-#   ANTHROPIC_API_KEY             optional: a key in a workspace used only for evals
+#   STEP21_ANTHROPIC_API_KEY      optional: a key (with credit) in a workspace used only for evals.
+#                                 Its own name, so the step 18 key (out of credit since 11 Dec)
+#                                 doesn't block releases; until it is set, the 25 prompts are
+#                                 run by hand in claude.ai and ChatGPT (NOTES.md).
 name: step-21 release
 
 on:
@@ -139,11 +142,11 @@ jobs:
           DATABASE_URL: ${{ secrets.STEP21_STAGING_DATABASE_URL }}
       - name: Claude API evals against staging (only when a key is set)
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.STEP21_ANTHROPIC_API_KEY }}
           DATABASE_URL: ${{ secrets.STEP21_STAGING_DATABASE_URL }}
         run: |
           if [ -z "$ANTHROPIC_API_KEY" ]; then
-            echo "No ANTHROPIC_API_KEY secret: the eval set is run by hand in claude.ai and ChatGPT instead (NOTES.md)."
+            echo "No STEP21_ANTHROPIC_API_KEY secret: the eval set is run by hand in claude.ai and ChatGPT instead (NOTES.md)."
             exit 0
           fi
           node scripts/evals.mjs "$STAGING_URL" --seed --gate
