@@ -1,0 +1,177 @@
+# Step 21 (capstone, Stockroom Inventory): the release pipeline.
+#
+#   every push / pull request  ->  1. test           (architecture check, typecheck, both builds,
+#                                                      Worker tests, database + cross-tenant suite
+#                                                      on a throwaway Postgres in CI)
+#   push to main only          ->  2. staging        (cf build --mode staging, cf deploy --prebuilt)
+#                              ->  3. staging-gate   (live cross-tenant suite + smoke check against
+#                                                      STAGING; the Claude API evals run too when an
+#                                                      ANTHROPIC_API_KEY secret is set)
+#                              ->  4. production     (waits for a person to APPROVE in GitHub:
+#                                                      environment "production" has a required
+#                                                      reviewer; then build, deploy --prebuilt, smoke)
+#
+# Rollback: see RELEASE.md in the step folder.
+#
+# Repository secrets (Settings -> Secrets and variables -> Actions). None is
+# ever printed, and the test job uses none of them:
+#   CLOUDFLARE_API_TOKEN          a token for the third Cloudflare account only
+#   STEP21_STAGING_DATABASE_URL   the OWNER string of Neon stockroom-inventory / staging,
+#                                 used only to load sample data into throwaway test companies
+#   ANTHROPIC_API_KEY             optional: a key in a workspace used only for evals
+name: step-21 release
+
+on:
+  push:
+    paths:
+      - "step-21-capstone-mcp-app/**"
+      - ".github/workflows/step-21-release.yml"
+  pull_request:
+    paths:
+      - "step-21-capstone-mcp-app/**"
+      - ".github/workflows/step-21-release.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: step-21-release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CF_SEND_TELEMETRY: "false"
+  NODE_NO_WARNINGS: "1"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: step-21-capstone-mcp-app
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: neondb
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      # Throwaway CI database only: these are not real credentials.
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/neondb?sslmode=disable
+      CONNECTOR_DATABASE_URL: postgresql://mcp_connector:ci-only@localhost:5432/neondb?sslmode=disable
+      CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE: postgresql://mcp_connector:ci-only@localhost:5432/neondb?sslmode=disable
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-21-capstone-mcp-app/package-lock.json
+      - run: npm ci
+      - name: Architecture check
+        run: bash scripts/check-architecture.sh
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Both modes build (cf build)
+        run: npm run build:staging && npm run build:production
+      - name: Migrations
+        run: npm run migrate
+      - name: Let the connector role log in (row-level security applies to it)
+        run: node -e "const pg=require('pg');const c=new pg.Client({connectionString:process.env.DATABASE_URL});c.connect().then(()=>c.query(\"ALTER ROLE mcp_connector WITH LOGIN PASSWORD 'ci-only'\")).then(()=>c.end())"
+      - name: Worker tests in the Workers runtime
+        run: npx vitest run
+      - name: Cross-tenant suite and database tests (real Postgres, row-level security)
+        run: npx vitest run -c vitest.matrix.config.ts
+
+  staging:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: staging
+      url: https://learn-mcp-step-21-staging.learn-mcp-step-16.workers.dev/mcp
+    defaults:
+      run:
+        working-directory: step-21-capstone-mcp-app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-21-capstone-mcp-app/package-lock.json
+      - run: npm ci
+      - name: Build for staging (once)
+        run: npm run build:staging
+      - name: Deploy that build to staging
+        run: npx cf deploy --prebuilt --mode staging --message "CI ${{ github.sha }}"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+
+  staging-gate:
+    needs: staging
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: step-21-capstone-mcp-app
+    env:
+      STAGING_URL: https://learn-mcp-step-21-staging.learn-mcp-step-16.workers.dev
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-21-capstone-mcp-app/package-lock.json
+      - run: npm ci
+      - name: Smoke check against staging
+        run: node scripts/smoke.mjs "$STAGING_URL"
+      - name: Cross-tenant suite against staging (blocks on any leak)
+        run: node scripts/cross-tenant-live.mjs "$STAGING_URL"
+        env:
+          DATABASE_URL: ${{ secrets.STEP21_STAGING_DATABASE_URL }}
+      - name: Claude API evals against staging (only when a key is set)
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          DATABASE_URL: ${{ secrets.STEP21_STAGING_DATABASE_URL }}
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "No ANTHROPIC_API_KEY secret: the eval set is run by hand in claude.ai and ChatGPT instead (NOTES.md)."
+            exit 0
+          fi
+          node scripts/evals.mjs "$STAGING_URL" --seed --gate
+
+  production:
+    needs: staging-gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # The MANUAL APPROVAL: environment "production" has a required reviewer.
+    environment:
+      name: production
+      url: https://learn-mcp-step-21.learn-mcp-step-16.workers.dev/mcp
+    defaults:
+      run:
+        working-directory: step-21-capstone-mcp-app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-21-capstone-mcp-app/package-lock.json
+      - run: npm ci
+      - name: Build for production (once)
+        run: npm run build:production
+      - name: Deploy that build to production
+        run: npx cf deploy --prebuilt --mode production --message "CI ${{ github.sha }}"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      - name: Smoke check (fresh sign-up, tools, screens, database)
+        run: node scripts/smoke.mjs https://learn-mcp-step-21.learn-mcp-step-16.workers.dev

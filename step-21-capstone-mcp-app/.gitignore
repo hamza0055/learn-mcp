@@ -1,0 +1,13 @@
+node_modules/
+.wrangler/
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.workers-ai.local
+widgets/dist/
+# Step 18: cf's build output, local state and generated types
+.cloudflare/
+# Step 18: first-deploy secret files made by scripts/new-secrets.mjs (never commit)
+.secrets.*.json
+hyperdrive.json
+neon-owner.txt

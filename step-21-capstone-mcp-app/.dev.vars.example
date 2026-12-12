@@ -1,0 +1,24 @@
+# Copy this file to .dev.vars for local development (cf dev, tests, scripts).
+# .dev.vars is git-ignored: never commit real values. Easiest: npm run setup:env
+# (see scripts/setup-env-files.mjs), which writes .dev.vars, .dev.vars.staging
+# and .dev.vars.production from ONE pasted owner connection string.
+#
+# Make a random secret with:  node -e "console.log(crypto.randomBytes(32).toString('base64'))"
+BETTER_AUTH_SECRET=replace-with-a-random-secret
+BETTER_AUTH_URL=http://localhost:8788
+# The HMAC key that seals confirmations (requestState and the two-call
+# confirmation_token). At least 32 bytes.
+REQUEST_STATE_KEY=replace-with-another-random-secret-of-32-bytes-or-more
+# OWNER role on the Neon "dev" branch of project stockroom-inventory.
+# Used only on your machine by npm run migrate / seed / connector-role and the database tests.
+DATABASE_URL=postgresql://neondb_owner:password@ep-example.ap-southeast-1.aws.neon.tech/neondb?sslmode=verify-full
+# mcp_connector role on the same dev branch. Written for you by: npm run connector-role -- --dev-vars
+# Used by the database tests and, locally, in place of Hyperdrive.
+CONNECTOR_DATABASE_URL=postgresql://mcp_connector:password@ep-example.ap-southeast-1.aws.neon.tech/neondb?sslmode=verify-full
+# The deployed Workers have NO database password: they reach Neon through
+# Hyperdrive (cloudflare.config.ts), which holds the connector login.
+# Staging and production each have their own git-ignored owner file, used only
+# on your machine with $env:STAGE = "staging" or "production":
+#   .dev.vars.staging     DATABASE_URL=<owner string of stockroom-inventory / staging>
+#   .dev.vars.production  DATABASE_URL=<owner string of stockroom-inventory / production>
+# Optional: ANTHROPIC_API_KEY=... for npm run evals (never commit it).

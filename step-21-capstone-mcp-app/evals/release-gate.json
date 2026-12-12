@@ -1,0 +1,5 @@
+{
+  "$comment": "Step 21 release gate: npm run evals -- --seed --gate fails if a part's pass rate (pass + acceptable) falls below minPassRate. Choice allows two of the 25 prompts to vary (23/25 = 0.92); live allows none. Raise a number when a change improves it; never lower one to let a release through. Set after the first manual pass in claude.ai and ChatGPT (NOTES.md); re-check against the first API run when a key with credit is available.",
+  "choice": { "minPassRate": 0.92 },
+  "live": { "minPassRate": 1 }
+}
