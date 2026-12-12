@@ -1,0 +1,9 @@
+// Used only by scripts/embedder.mjs when no WORKERS_AI_API_TOKEN is set: it
+// asks Wrangler for a remote AI binding with YOUR `wrangler login`, so
+// `npm run embed` and `npm run eval:retrieval` can call bge-m3 from this
+// machine. It deploys nothing and has no other bindings.
+{
+  "name": "learn-mcp-step-20-embed-script",
+  "compatibility_date": "2026-12-04",
+  "ai": { "binding": "AI", "remote": true }
+}

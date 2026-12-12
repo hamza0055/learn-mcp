@@ -1,0 +1,30 @@
+{
+  "$comment": "The fixed retrieval question set. Twelve policy questions, six per company: five the company's policies answer (expected document and line) and one they don't (expect: abstain). Lines are lines in db/policies/<set>/<document>.md, counting from 1. The two companies are TEST companies on the dev branch (and in CI), loaded with: npm run embed -- --eval-companies. productQuestions measure find_products, including three product-code questions used to decide on hybrid search. Run: npm run eval:retrieval.",
+  "companies": [
+    { "orgId": "eval-company-standard", "policies": "standard" },
+    { "orgId": "eval-company-premium", "policies": "premium" }
+  ],
+  "questions": [
+    { "id": "s1", "orgId": "eval-company-standard", "question": "Can I give 15% off to a shop that is ordering from us for the first time?", "expect": { "document": "discounts", "line": 3 } },
+    { "id": "s2", "orgId": "eval-company-standard", "question": "A shop opened a bag of rice and now wants its money back. Is that allowed?", "expect": { "document": "returns", "line": 4 } },
+    { "id": "s3", "orgId": "eval-company-standard", "question": "How long does a new shop have to pay cash before we let them buy on credit?", "expect": { "document": "credit-terms", "line": 3 } },
+    { "id": "s4", "orgId": "eval-company-standard", "question": "Can we knock something off the price of cooking oil?", "expect": { "document": "discounts", "line": 7 } },
+    { "id": "s5", "orgId": "eval-company-standard", "question": "A customer has not paid a bill for two months. Can they still order on credit?", "expect": { "document": "credit-terms", "line": 6 } },
+    { "id": "s6", "orgId": "eval-company-standard", "question": "What time does the warehouse open on Sundays?", "expect": "abstain" },
+
+    { "id": "p1", "orgId": "eval-company-premium", "question": "Can I give 15% off to a shop that is ordering from us for the first time?", "expect": { "document": "discounts", "line": 3 } },
+    { "id": "p2", "orgId": "eval-company-premium", "question": "A store opened a box and wants to send it back. Will they get cash?", "expect": { "document": "returns", "line": 4 } },
+    { "id": "p3", "orgId": "eval-company-premium", "question": "How many days do our customers get to pay an invoice?", "expect": { "document": "credit-terms", "line": 3 } },
+    { "id": "p4", "orgId": "eval-company-premium", "question": "Is there any reward for paying an invoice early?", "expect": { "document": "credit-terms", "line": 5 } },
+    { "id": "p5", "orgId": "eval-company-premium", "question": "A customer wants 800 cartons of the same item. Do they get anything extra off?", "expect": { "document": "discounts", "line": 5 } },
+    { "id": "p6", "orgId": "eval-company-premium", "question": "Do we offer free delivery to Lahore?", "expect": "abstain" }
+  ],
+  "productQuestions": [
+    { "id": "m1", "orgId": "eval-company-standard", "query": "something for keeping vaccines cold", "expectSku": "SR-COOL-25L" },
+    { "id": "m2", "orgId": "eval-company-standard", "query": "lentils that cook quickly", "expectSku": "SR-MASR-1KG" },
+    { "id": "m3", "orgId": "eval-company-premium", "query": "what can I use to wash clothes", "expectSku": "SR-WASH-1KG" },
+    { "id": "c1", "orgId": "eval-company-standard", "query": "Do we have SR-TEA-950 in stock?", "expectSku": "SR-TEA-950", "code": true },
+    { "id": "c2", "orgId": "eval-company-premium", "query": "price of SR-HALD-200", "expectSku": "SR-HALD-200", "code": true },
+    { "id": "c3", "orgId": "eval-company-standard", "query": "SR-CHANA-1KG", "expectSku": "SR-CHANA-1KG", "code": true }
+  ]
+}
