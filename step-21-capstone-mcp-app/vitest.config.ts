@@ -43,6 +43,15 @@ export default defineConfig(async () => {
     test: {
       setupFiles: ["./test/setup.ts"],
       exclude: ["test/matrix/**", "test/**/*.node.test.ts", "node_modules/**"],
+      // In CI the Hyperdrive binding reaches a REAL Postgres, and pg's Workers
+      // socket (pg-cloudflare) can reject its read loop with "This socket has
+      // been closed" just after client.end(), when the request is already
+      // answered. All tests pass; this one known message alone is ignored,
+      // every other unhandled error still fails the run.
+      onUnhandledError(error) {
+        const isPgSocketClose = error.name === "TypeError" && error.message === "This socket has been closed." && /pg-cloudflare|CloudflareSocket/.test(error.stack ?? "");
+        return isPgSocketClose ? false : undefined;
+      },
     },
   };
 });
